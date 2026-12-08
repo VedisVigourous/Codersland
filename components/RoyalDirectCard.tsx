@@ -22,6 +22,8 @@ interface RoyalDirectCardProps {
   onFocusCard?: () => void;
   children?: React.ReactNode;
   footerText?: string;
+  cornerLogo?: boolean;
+  hintText?: string;
   className?: string;
   width?: string;
   height?: string;
@@ -43,6 +45,8 @@ export default function RoyalDirectCard({
   onFocusCard,
   children,
   footerText,
+  cornerLogo = false,
+  hintText,
   className = "",
   width = "w-[310px] sm:w-[340px]",
   height = "h-[440px] sm:h-[470px]",
@@ -112,12 +116,16 @@ export default function RoyalDirectCard({
       >
         {/* Top Row: Corner Indices & Top-Right Filigree */}
         <div className="flex items-start justify-between relative z-20 pointer-events-none">
-          {/* Top-Left Corner: Rank + Suit Symbols only (no N) */}
+          {/* Top-Left Corner: Technovation Logo (for briefing cards) or Rank + Suit */}
           <div className="flex flex-col items-center leading-none">
-            <span className="font-sheepman text-3xl font-black text-red-700">
-              {rank}
-            </span>
-            <span className={`text-xl font-bold ${isRed ? "text-red-700" : "text-stone-900"} -mt-0.5`}>
+            {cornerLogo ? (
+              <ClubEmblem size={24} className="mb-0.5" />
+            ) : (
+              <span className="font-sheepman text-3xl font-black text-red-700">
+                {rank}
+              </span>
+            )}
+            <span className={`text-xl font-bold ${isRed ? "text-red-700" : "text-stone-900"} ${cornerLogo ? "mt-0.5" : "-mt-0.5"}`}>
               {suit}
             </span>
           </div>
@@ -154,17 +162,27 @@ export default function RoyalDirectCard({
           )}
         </div>
 
-        {/* Bottom Row: Bottom-Left Filigree & Bottom-Right Inverted Corner (No bottom text) */}
+        {/* Bottom Row: Bottom-Left Filigree, Optional Subtle Hint & Bottom-Right Inverted Corner */}
         <div className="flex items-end justify-between border-t border-amber-900/25 pt-2 relative z-20 pointer-events-none">
           <div className="flex items-start">
             <CornerFiligree size={34} position="bottom-left" />
           </div>
 
-          <div className="flex flex-col items-center leading-none rotate-180">
-            <span className="font-sheepman text-3xl font-black text-red-700">
-              {rank}
+          {hintText && (
+            <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-stone-600/85 pb-1 text-center">
+              {hintText}
             </span>
-            <span className={`text-xl font-bold ${isRed ? "text-red-700" : "text-stone-900"} -mt-0.5`}>
+          )}
+
+          <div className="flex flex-col items-center leading-none rotate-180">
+            {cornerLogo ? (
+              <ClubEmblem size={24} className="mb-0.5" />
+            ) : (
+              <span className="font-sheepman text-3xl font-black text-red-700">
+                {rank}
+              </span>
+            )}
+            <span className={`text-xl font-bold ${isRed ? "text-red-700" : "text-stone-900"} ${cornerLogo ? "mt-0.5" : "-mt-0.5"}`}>
               {suit}
             </span>
           </div>

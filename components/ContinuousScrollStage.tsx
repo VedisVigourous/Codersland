@@ -7,6 +7,7 @@ import ArenaIntro from "./ArenaIntro";
 import ClubEmblem from "./ClubEmblem";
 import RoyalDirectCard from "./RoyalDirectCard";
 import OrganizerModal from "./OrganizerModal";
+import RoundDetailsModal, { type RoundKey } from "./RoundDetailsModal";
 import MobileScrollStage from "./MobileScrollStage";
 import VisaPasscardView from "./VisaPasscardView";
 import CornerFiligree from "./CornerFiligree";
@@ -53,6 +54,7 @@ export default function ContinuousScrollStage() {
 
   // Focused Card in the current pair on table
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
+  const [selectedRound, setSelectedRound] = useState<RoundKey | null>(null);
 
   // Form State
   const [clubName, setClubName] = useState("");
@@ -410,6 +412,7 @@ export default function ContinuousScrollStage() {
     <MotionConfig reducedMotion="user">
       {/* Protected Organizer Desk Modal (shared across mobile and desktop) */}
       <OrganizerModal isOpen={isOrganizerOpen} onClose={() => setIsOrganizerOpen(false)} />
+      <RoundDetailsModal round={selectedRound} onClose={() => setSelectedRound(null)} />
 
       {/* ===================================================================== */}
       {/* MOBILE RESPONSIVE VIEW (Minimalist Single-Card Scroll Sequence)       */}
@@ -431,6 +434,7 @@ export default function ContinuousScrollStage() {
           registeredTeam={registeredTeam}
           copiedCode={copiedCode}
           copyCredentials={copyCredentials}
+          onSelectRound={(round) => setSelectedRound(round)}
         />
       </div>
 
@@ -528,6 +532,12 @@ export default function ContinuousScrollStage() {
                 title="FOURFOLD"
                 subtitle="Four technical domains and team debugging"
                 footerText="Top 10 teams advance"
+                cornerLogo
+                hintText="Click to view details"
+                onFocusCard={() => {
+                  sounds.playCardClick();
+                  setSelectedRound("round1");
+                }}
                 width="w-[288px] xl:w-[302px]"
                 height="h-[380px] xl:h-[410px]"
                 baseTranslateX={-310}
@@ -552,6 +562,7 @@ export default function ContinuousScrollStage() {
                 title="SEMINAR HALL 1"
                 subtitle="Raman Block"
                 footerText="26–27 November 2026"
+                cornerLogo
                 width="w-[288px] xl:w-[302px]"
                 height="h-[380px] xl:h-[410px]"
                 zIndex={35}
@@ -574,7 +585,13 @@ export default function ContinuousScrollStage() {
                 category="Round 2"
                 title="GAMBiT"
                 subtitle="Surprise topic, pitch & judges’ Q&A"
-                footerText="5 min prep · 2 min pitch · 3 min Q&A"
+                footerText="5 min prep · 5 min pitch · 5 min Q&A"
+                cornerLogo
+                hintText="Click to view details"
+                onFocusCard={() => {
+                  sounds.playCardClick();
+                  setSelectedRound("round2");
+                }}
                 width="w-[288px] xl:w-[302px]"
                 height="h-[380px] xl:h-[410px]"
                 baseTranslateX={310}
@@ -1213,7 +1230,13 @@ export default function ContinuousScrollStage() {
         {/* BOTTOM MINIMAL SCROLL HINT                                          */}
         {/* =================================================================== */}
         <footer className="arena-footer">
-          <span>{activeChapter === 0 ? "Scroll to explore the arena" : "Scroll or use the chapter navigation"}</span>
+          <span>
+            {activeChapter === 0
+              ? "Scroll to explore the arena"
+              : activeChapter === 1
+              ? "Click Round 1 or Round 2 cards to view details · Scroll or use chapter navigation"
+              : "Scroll or use the chapter navigation"}
+          </span>
           <span>ABES Engineering College · Ghaziabad</span>
         </footer>
       </div>

@@ -36,6 +36,7 @@ interface MobileScrollStageProps {
   registeredTeam: any;
   copiedCode: boolean;
   copyCredentials: () => void;
+  onSelectRound?: (round: "round1" | "round2") => void;
 }
 
 export default function MobileScrollStage({
@@ -54,6 +55,7 @@ export default function MobileScrollStage({
   registeredTeam,
   copiedCode,
   copyCredentials,
+  onSelectRound,
 }: MobileScrollStageProps) {
   const briefingRef = useRef<HTMLElement>(null);
   const card1Ref = useRef<HTMLDivElement>(null);
@@ -97,15 +99,47 @@ export default function MobileScrollStage({
       <section className="arena-compact-briefing" ref={briefingRef} aria-labelledby="compact-briefing-title">
         <h2 id="compact-briefing-title" className="font-baroque">Event briefing</h2>
         <div className="arena-rounds">
-          <article>
+          <article
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              sounds.playCardClick();
+              onSelectRound?.("round1");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                sounds.playCardClick();
+                onSelectRound?.("round1");
+              }
+            }}
+            className="cursor-pointer transition-colors hover:border-[#ff113a]/60 focus:outline-none focus:ring-1 focus:ring-[#ff113a]"
+          >
             <p className="arena-kicker">Round 1</p>
             <h3 className="font-sheepman">Fourfold</h3>
-            <p>Cloud, networking, cybersecurity and web development, followed by team debugging. The top 10 teams advance.</p>
+            <p style={{ color: "var(--arena-muted)", lineHeight: 1.5 }}>Cybersecurity, cloud, web development and networking, followed by team debugging. Top 10 teams advance.</p>
+            <span className="inline-block mt-2 text-xs font-mono text-[#efad98]/85">Click to view details →</span>
           </article>
-          <article>
+          <article
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              sounds.playCardClick();
+              onSelectRound?.("round2");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                sounds.playCardClick();
+                onSelectRound?.("round2");
+              }
+            }}
+            className="cursor-pointer transition-colors hover:border-[#ff113a]/60 focus:outline-none focus:ring-1 focus:ring-[#ff113a]"
+          >
             <p className="arena-kicker">Round 2</p>
             <h3 className="font-sheepman">Gambit</h3>
-            <p>Get a surprise topic, then use 5 minutes to prepare, 2 to pitch and 3 for judges’ questions.</p>
+            <p style={{ color: "var(--arena-muted)", lineHeight: 1.5 }}>Get a surprise topic, then use 5 minutes to prepare, 5 to pitch and 5 for judges’ questions.</p>
+            <span className="inline-block mt-2 text-xs font-mono text-[#efad98]/85">Click to view details →</span>
           </article>
         </div>
       </section>
