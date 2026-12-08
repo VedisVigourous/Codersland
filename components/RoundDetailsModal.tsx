@@ -190,13 +190,10 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
                   <span className="text-xs font-mono uppercase tracking-wider text-red-400">
                     The Game: Think Fast. Pitch Smart.
                   </span>
-                  <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-950/70 border border-red-800/60 text-red-200">
-                    15 Minutes Total
-                  </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg bg-[#120a0d] border border-stone-800 p-2.5">
-                    <div className="text-base sm:text-lg font-sheepman text-white">5 MIN</div>
+                    <div className="text-base sm:text-lg font-sheepman text-white">10 MIN</div>
                     <div className="text-[11px] text-stone-400">Preparation</div>
                   </div>
                   <div className="rounded-lg bg-[#120a0d] border border-stone-800 p-2.5">
@@ -219,7 +216,7 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
                   </div>
                   <ul className="space-y-1.5 text-stone-300 text-xs sm:text-[13px] list-disc pl-4">
                     <li>Receive a surprise topic / product name on the spot.</li>
-                    <li>Get 5 minutes to prepare your ideas with your team.</li>
+                    <li>Get 10 minutes to prepare your ideas with your team.</li>
                     <li>Deliver an impromptu pitch in 5 minutes.</li>
                     <li>Face a 5-minute Q&amp;A session with the judges.</li>
                     <li>Impress the judges with creativity, clarity, and confidence.</li>
@@ -234,7 +231,7 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
                     </div>
                     <ul className="space-y-1.5 text-stone-300 text-xs sm:text-[13px] list-disc pl-4">
                       <li>Each team receives a surprise topic.</li>
-                      <li>5 minutes for preparation.</li>
+                      <li>10 minutes for preparation.</li>
                       <li>5 minutes for the pitch.</li>
                       <li>5 minutes for Q&amp;A.</li>
                       <li>All members must be ready to participate.</li>
@@ -242,7 +239,7 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
                     </ul>
                   </div>
                   <div className="mt-3 pt-2.5 border-t border-stone-800/80 text-[11px] font-mono uppercase tracking-wider text-red-400">
-                    15 Minutes. One Team. One Challenge.
+                    20 Minutes. One Team. One Challenge.
                   </div>
                 </div>
               </div>

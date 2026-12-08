@@ -23,6 +23,9 @@ import {
   Crown,
   Flame,
   Shield,
+  Cloud,
+  Globe,
+  Network,
 } from "lucide-react";
 
 export type DomainType = "Web Development" | "Cybersecurity" | "Cloud" | "Networking";
@@ -559,7 +562,7 @@ export default function ContinuousScrollStage() {
               />
             </motion.div>
 
-            {/* Center Card: Venue SEMINAR HALL 1 */}
+            {/* Center Card: Round 1 Domains */}
             <motion.div
               style={{
                 y: briefingCenterY,
@@ -572,15 +575,33 @@ export default function ContinuousScrollStage() {
               <RoyalDirectCard
                 rank="A"
                 suit="♠"
-                category="Venue"
-                title="SEMINAR HALL 1"
-                subtitle="Raman Block"
-                footerText="26–27 November 2026"
+                category="Round 1"
+                title="4 DOMAINS"
+                footerText="Four technical domains"
                 cornerLogo
                 width="w-[288px] xl:w-[302px]"
                 height="h-[380px] xl:h-[410px]"
                 zIndex={35}
-              />
+              >
+                <div className="grid grid-cols-1 gap-2 text-left mt-1">
+                  {[
+                    { name: "Cybersecurity", icon: Shield },
+                    { name: "Cloud", icon: Cloud },
+                    { name: "Web Development", icon: Globe },
+                    { name: "Networking", icon: Network },
+                  ].map(({ name, icon: Icon }) => (
+                    <div
+                      key={name}
+                      className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-stone-950/5 border border-stone-900/15 text-stone-900"
+                    >
+                      <Icon className="w-4 h-4 text-red-800 shrink-0" />
+                      <span className="font-sheepman text-xs sm:text-[13px] tracking-wide uppercase font-bold">
+                        {name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </RoyalDirectCard>
             </motion.div>
 
             {/* Right Card: Round 2 GAMBiT */}
@@ -599,7 +620,7 @@ export default function ContinuousScrollStage() {
                 category="Round 2"
                 title="GAMBiT"
                 subtitle="Surprise topic, pitch & judges’ Q&A"
-                footerText="5 min prep · 5 min pitch · 5 min Q&A"
+                footerText="10 min prep · 5 min pitch · 5 min Q&A"
                 cornerLogo
                 hintText="Click to view details"
                 onFocusCard={

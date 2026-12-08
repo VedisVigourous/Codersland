@@ -144,7 +144,7 @@ export default function MobileScrollStage({
           >
             <p className="arena-kicker">Round 2</p>
             <h3 className="font-sheepman">Gambit</h3>
-            <p style={{ color: "var(--arena-muted)", lineHeight: 1.5 }}>Get a surprise topic, then use 5 minutes to prepare, 5 to pitch and 5 for judges’ questions.</p>
+            <p style={{ color: "var(--arena-muted)", lineHeight: 1.5 }}>Get a surprise topic, then use 10 minutes to prepare, 5 to pitch and 5 for judges’ questions.</p>
             <span className="inline-block mt-2 text-xs font-mono text-[#efad98]/85">Click to view details →</span>
           </article>
         </div>
