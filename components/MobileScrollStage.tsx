@@ -37,6 +37,7 @@ interface MobileScrollStageProps {
   copiedCode: boolean;
   copyCredentials: () => void;
   onSelectRound?: (round: "round1" | "round2") => void;
+  onAlreadyRegistered?: () => void;
 }
 
 export default function MobileScrollStage({
@@ -56,6 +57,7 @@ export default function MobileScrollStage({
   copiedCode,
   copyCredentials,
   onSelectRound,
+  onAlreadyRegistered,
 }: MobileScrollStageProps) {
   const briefingRef = useRef<HTMLElement>(null);
   const card1Ref = useRef<HTMLDivElement>(null);
@@ -93,7 +95,11 @@ export default function MobileScrollStage({
       {/* 1. INTRO HERO SECTION                                                 */}
       {/* ===================================================================== */}
       <section className="arena-compact-intro">
-        <ArenaIntro onRegister={() => scrollToRef(card1Ref)} onBriefing={() => scrollToRef(briefingRef)} />
+        <ArenaIntro
+          onRegister={() => scrollToRef(card1Ref)}
+          onAlreadyRegistered={onAlreadyRegistered}
+          onBriefing={() => scrollToRef(briefingRef)}
+        />
       </section>
 
       <section className="arena-compact-briefing" ref={briefingRef} aria-labelledby="compact-briefing-title">

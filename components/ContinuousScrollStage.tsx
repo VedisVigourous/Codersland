@@ -8,6 +8,7 @@ import ClubEmblem from "./ClubEmblem";
 import RoyalDirectCard from "./RoyalDirectCard";
 import OrganizerModal from "./OrganizerModal";
 import RoundDetailsModal, { type RoundKey } from "./RoundDetailsModal";
+import RegistrationLookupModal from "./RegistrationLookupModal";
 import MobileScrollStage from "./MobileScrollStage";
 import VisaPasscardView from "./VisaPasscardView";
 import CornerFiligree from "./CornerFiligree";
@@ -55,6 +56,7 @@ export default function ContinuousScrollStage() {
   // Focused Card in the current pair on table
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
   const [selectedRound, setSelectedRound] = useState<RoundKey | null>(null);
+  const [isLookupOpen, setIsLookupOpen] = useState(false);
 
   // Form State
   const [clubName, setClubName] = useState("");
@@ -413,6 +415,7 @@ export default function ContinuousScrollStage() {
       {/* Protected Organizer Desk Modal (shared across mobile and desktop) */}
       <OrganizerModal isOpen={isOrganizerOpen} onClose={() => setIsOrganizerOpen(false)} />
       <RoundDetailsModal round={selectedRound} onClose={() => setSelectedRound(null)} />
+      <RegistrationLookupModal isOpen={isLookupOpen} onClose={() => setIsLookupOpen(false)} />
 
       {/* ===================================================================== */}
       {/* MOBILE RESPONSIVE VIEW (Minimalist Single-Card Scroll Sequence)       */}
@@ -435,6 +438,10 @@ export default function ContinuousScrollStage() {
           copiedCode={copiedCode}
           copyCredentials={copyCredentials}
           onSelectRound={(round) => setSelectedRound(round)}
+          onAlreadyRegistered={() => {
+            sounds.playCardClick();
+            setIsLookupOpen(true);
+          }}
         />
       </div>
 
@@ -487,7 +494,10 @@ export default function ContinuousScrollStage() {
           >
             <ArenaIntro
               onRegister={() => scrollToChapter(CHAPTERS[2].scrollTarget)}
-              onAlreadyRegistered={() => scrollToChapter(CHAPTERS[5].scrollTarget)}
+              onAlreadyRegistered={() => {
+                sounds.playCardClick();
+                setIsLookupOpen(true);
+              }}
               onBriefing={() => scrollToChapter(CHAPTERS[1].scrollTarget)}
             />
           </motion.div>
@@ -534,10 +544,14 @@ export default function ContinuousScrollStage() {
                 footerText="Top 10 teams advance"
                 cornerLogo
                 hintText="Click to view details"
-                onFocusCard={() => {
-                  sounds.playCardClick();
-                  setSelectedRound("round1");
-                }}
+                onFocusCard={
+                  activeChapter === 1
+                    ? () => {
+                        sounds.playCardClick();
+                        setSelectedRound("round1");
+                      }
+                    : undefined
+                }
                 width="w-[288px] xl:w-[302px]"
                 height="h-[380px] xl:h-[410px]"
                 baseTranslateX={-310}
@@ -588,10 +602,14 @@ export default function ContinuousScrollStage() {
                 footerText="5 min prep · 5 min pitch · 5 min Q&A"
                 cornerLogo
                 hintText="Click to view details"
-                onFocusCard={() => {
-                  sounds.playCardClick();
-                  setSelectedRound("round2");
-                }}
+                onFocusCard={
+                  activeChapter === 1
+                    ? () => {
+                        sounds.playCardClick();
+                        setSelectedRound("round2");
+                      }
+                    : undefined
+                }
                 width="w-[288px] xl:w-[302px]"
                 height="h-[380px] xl:h-[410px]"
                 baseTranslateX={310}

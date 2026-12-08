@@ -3,9 +3,9 @@ import { getRegistrations, findTeamById } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const teamId = searchParams.get("teamId");
-  const passcode = searchParams.get("passcode");
-  const domain = searchParams.get("domain"); // e.g. "Cloud"
+  const teamId = searchParams.get("teamId")?.trim() || "";
+  const passcode = searchParams.get("passcode")?.trim() || "";
+  const domain = searchParams.get("domain")?.trim() || ""; // e.g. "Cloud"
 
   const allTeams = await getRegistrations();
 
@@ -35,6 +35,9 @@ export async function GET(req: NextRequest) {
       teamId: matched.id,
       teamName: matched.teamName,
       clubName: matched.clubName,
+      status: matched.status,
+      visaDays: matched.visaDays,
+      registeredAt: matched.registeredAt,
       members: matched.members,
       domainMap: matched.domainMap,
       activePlayerForDomain: activePlayer,

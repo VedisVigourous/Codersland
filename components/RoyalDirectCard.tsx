@@ -102,7 +102,7 @@ export default function RoyalDirectCard({
         perspective: isFocused ? "none" : 1200,
         transformStyle: isFocused ? "flat" : "preserve-3d",
       }}
-      className={`relative ${width} ${height} select-none cursor-pointer transition-shadow pointer-events-auto ${className}`}
+      className={`relative ${width} ${height} select-none cursor-pointer transition-shadow ${className}`}
     >
       {/* Front Face: Royal Playing Card with Direct Interactive Inputs */}
       <div
