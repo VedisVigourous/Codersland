@@ -544,7 +544,7 @@ export default function ContinuousScrollStage() {
                 category="Round 1"
                 title="FOURFOLD"
                 subtitle="Four technical domains and team debugging"
-                footerText="Top 10 teams advance"
+                footerText="Top 7 teams advance"
                 cornerLogo
                 hintText="Click to view details"
                 onFocusCard={

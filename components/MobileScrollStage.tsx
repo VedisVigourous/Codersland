@@ -123,7 +123,7 @@ export default function MobileScrollStage({
           >
             <p className="arena-kicker">Round 1</p>
             <h3 className="font-sheepman">Fourfold</h3>
-            <p style={{ color: "var(--arena-muted)", lineHeight: 1.5 }}>Cybersecurity, cloud, web development and networking, followed by team debugging. Top 10 teams advance.</p>
+            <p style={{ color: "var(--arena-muted)", lineHeight: 1.5 }}>Cybersecurity, cloud, web development and networking, followed by team debugging. Top 7 teams advance.</p>
             <span className="inline-block mt-2 text-xs font-mono text-[#efad98]/85">Click to view details →</span>
           </article>
           <article

@@ -85,7 +85,7 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
               <div className="rounded-xl bg-[#1a0f14] border border-red-900/30 p-4">
                 <p className="text-stone-300 text-xs sm:text-sm mb-3">
                   Four technical domain-based challenges paired with a team-wide debugging sheet.{" "}
-                  <span className="text-red-400 font-semibold">Top 10 teams advance to Round 2.</span>
+                  <span className="text-red-400 font-semibold">Only the top 7 teams will qualify for Round 2.</span>
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {ROUND1_DOMAINS.map(({ name, icon: Icon }, idx) => (
@@ -236,6 +236,7 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
                       <li>5 minutes for Q&amp;A.</li>
                       <li>All members must be ready to participate.</li>
                       <li>Strict adherence to time limits is mandatory.</li>
+                      <li>Each qualifying team may bring up to 5 audience members to watch Round 2.</li>
                     </ul>
                   </div>
                   <div className="mt-3 pt-2.5 border-t border-stone-800/80 text-[11px] font-mono uppercase tracking-wider text-red-400">
