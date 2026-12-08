@@ -26,6 +26,8 @@ import {
   Cloud,
   Globe,
   Network,
+  Instagram,
+  Linkedin,
 } from "lucide-react";
 
 export type DomainType = "Web Development" | "Cybersecurity" | "Cloud" | "Networking";
@@ -1269,14 +1271,29 @@ export default function ContinuousScrollStage() {
         {/* BOTTOM MINIMAL SCROLL HINT                                          */}
         {/* =================================================================== */}
         <footer className="arena-footer">
-          <span>
-            {activeChapter === 0
-              ? "Scroll to explore the arena"
-              : activeChapter === 1
-              ? "Click Round 1 or Round 2 cards to view details · Scroll or use chapter navigation"
-              : "Scroll or use the chapter navigation"}
-          </span>
           <span>ABES Engineering College · Ghaziabad</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://www.instagram.com/abes_technovation?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Technovation Instagram"
+              className="flex items-center gap-1.5 hover:text-[#ff113a] transition-colors"
+            >
+              <Instagram className="w-4 h-4 shrink-0" />
+              <span>@abes_technovation</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/the-networking-club-abesec/posts/?feedView=all"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Technovation LinkedIn"
+              className="flex items-center gap-1.5 hover:text-[#ff113a] transition-colors"
+            >
+              <Linkedin className="w-4 h-4 shrink-0" />
+              <span>Technovation</span>
+            </a>
+          </div>
         </footer>
       </div>
     </div>
