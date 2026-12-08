@@ -722,7 +722,7 @@ export default function MobileScrollStage({
                   </span>
                 </div>
                 <div className="text-right font-mono text-[11px] text-red-400 font-bold tracking-wider">
-                  26–27 NOV
+                  14–15 DEC
                 </div>
               </div>
 

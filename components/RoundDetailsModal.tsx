@@ -236,11 +236,11 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
                       <li>5 minutes for Q&amp;A.</li>
                       <li>All members must be ready to participate.</li>
                       <li>Strict adherence to time limits is mandatory.</li>
-                      <li>Each qualifying team may bring up to 5 audience members to watch Round 2.</li>
                     </ul>
                   </div>
-                  <div className="mt-3 pt-2.5 border-t border-stone-800/80 text-[11px] font-mono uppercase tracking-wider text-red-400">
-                    20 Minutes. One Team. One Challenge.
+                  <div className="mt-3 pt-2.5 border-t border-stone-800/80 text-[11px] font-mono uppercase tracking-wider text-stone-300">
+                    Each qualifying team may bring up to{" "}
+                    <span className="text-red-400 font-semibold">5 audience members</span> to watch Round 2.
                   </div>
                 </div>
               </div>

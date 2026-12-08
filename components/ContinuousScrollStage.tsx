@@ -1078,7 +1078,7 @@ export default function ContinuousScrollStage() {
                       </span>
                     </div>
                     <div className="text-right font-mono text-xs text-red-400 font-bold tracking-wider">
-                      26–27 NOV · CL-2026
+                      14–15 DEC · CL-2026
                     </div>
                   </div>
 
