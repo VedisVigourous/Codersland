@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidPhoneNumber } from "@/lib/phone";
+import { isValidPhoneNumber, extractIndianPhoneDigits, formatIndianPhone } from "@/lib/phone";
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence, MotionConfig } from "framer-motion";
@@ -329,7 +329,7 @@ export default function ContinuousScrollStage() {
         return;
       }
       if (!isValidPhoneNumber(members[i].phone)) {
-        setErrorMessage(`Please enter a valid phone number for Member #${i + 1} (${members[i].name}).`);
+        setErrorMessage(`Please enter a valid 10-digit phone number for Member #${i + 1} (${members[i].name}).`);
         return;
       }
       const email = members[i].email.trim().toLowerCase();
@@ -357,7 +357,7 @@ export default function ContinuousScrollStage() {
           members: members.map((m) => ({
             name: m.name.trim(),
             email: m.email.trim(),
-            phone: m.phone.trim(),
+            phone: formatIndianPhone(m.phone),
             isLeader: m.isLeader,
             domain: m.domain,
           })),
@@ -806,15 +806,22 @@ export default function ContinuousScrollStage() {
                       <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                         Phone / WhatsApp: *
                       </span>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={members[0].phone}
-                        onFocus={() => handleFocusCard("m0", 3)}
-                        onChange={(e) => updateMember(0, "phone", e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                      />
+                      <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                        <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          required
+                          placeholder="9876543210"
+                          value={members[0].phone}
+                          onFocus={() => handleFocusCard("m0", 3)}
+                          onChange={(e) => updateMember(0, "phone", extractIndianPhoneDigits(e.target.value))}
+                          className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                        />
+                      </div>
                     </label>
                   </div>
                   <div className="pt-0.5">
@@ -891,15 +898,22 @@ export default function ContinuousScrollStage() {
                       <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                         Phone / WhatsApp: *
                       </span>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={members[1].phone}
-                        onFocus={() => handleFocusCard("m1", 3)}
-                        onChange={(e) => updateMember(1, "phone", e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                      />
+                      <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                        <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          required
+                          placeholder="9876543210"
+                          value={members[1].phone}
+                          onFocus={() => handleFocusCard("m1", 3)}
+                          onChange={(e) => updateMember(1, "phone", extractIndianPhoneDigits(e.target.value))}
+                          className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                        />
+                      </div>
                     </label>
                   </div>
                   <div className="pt-0.5">
@@ -989,15 +1003,22 @@ export default function ContinuousScrollStage() {
                       <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                         Phone / WhatsApp: *
                       </span>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={members[2].phone}
-                        onFocus={() => handleFocusCard("m2", 4)}
-                        onChange={(e) => updateMember(2, "phone", e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                      />
+                      <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                        <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          required
+                          placeholder="9876543210"
+                          value={members[2].phone}
+                          onFocus={() => handleFocusCard("m2", 4)}
+                          onChange={(e) => updateMember(2, "phone", extractIndianPhoneDigits(e.target.value))}
+                          className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                        />
+                      </div>
                     </label>
                   </div>
                   <div className="pt-0.5">
@@ -1074,15 +1095,22 @@ export default function ContinuousScrollStage() {
                       <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                         Phone / WhatsApp: *
                       </span>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={members[3].phone}
-                        onFocus={() => handleFocusCard("m3", 4)}
-                        onChange={(e) => updateMember(3, "phone", e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                      />
+                      <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                        <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          required
+                          placeholder="9876543210"
+                          value={members[3].phone}
+                          onFocus={() => handleFocusCard("m3", 4)}
+                          onChange={(e) => updateMember(3, "phone", extractIndianPhoneDigits(e.target.value))}
+                          className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                        />
+                      </div>
                     </label>
                   </div>
                   <div className="pt-0.5">
@@ -1223,14 +1251,21 @@ export default function ContinuousScrollStage() {
                             <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 block mt-1.5 mb-0.5">
                               Phone / WhatsApp: *
                             </span>
-                            <input
-                              type="tel"
-                              required
-                              value={m.phone}
-                              onChange={(e) => updateMember(idx, "phone", e.target.value)}
-                              placeholder="+91 98765 43210"
-                              className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
-                            />
+                            <div className="flex items-center rounded-lg bg-zinc-950/80 border border-zinc-800 focus-within:border-red-500 overflow-hidden transition-colors">
+                              <span className="px-2.5 py-1.5 bg-zinc-900 border-r border-zinc-800 text-zinc-400 font-mono text-xs font-bold select-none shrink-0">
+                                +91
+                              </span>
+                              <input
+                                type="tel"
+                                inputMode="numeric"
+                                maxLength={10}
+                                required
+                                value={m.phone}
+                                onChange={(e) => updateMember(idx, "phone", extractIndianPhoneDigits(e.target.value))}
+                                placeholder="9876543210"
+                                className="w-full px-2.5 py-1.5 bg-transparent text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px]"
+                              />
+                            </div>
                           </label>
                         </div>
                       ))}

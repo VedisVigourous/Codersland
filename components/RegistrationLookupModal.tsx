@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
 import { sounds } from "@/lib/sounds";
+import { formatIndianPhone } from "@/lib/phone";
 
 interface LookupMember {
   name: string;
@@ -143,7 +144,7 @@ export default function RegistrationLookupModal({ isOpen, onClose }: Registratio
       `Team Lead: ${leader ? `${leader.name} (${leader.domain})` : "N/A"}`,
       `Members:`,
       ...team.members.map(
-        (m) => ` - ${m.name}${m.isLeader ? " [LEAD]" : ""} · ${m.domain} · ${m.email}${m.phone ? ` · ${m.phone}` : ""}`
+        (m) => ` - ${m.name}${m.isLeader ? " [LEAD]" : ""} · ${m.domain} · ${m.email}${m.phone ? ` · ${formatIndianPhone(m.phone)}` : ""}`
       ),
     ];
     navigator.clipboard.writeText(lines.join("\n"));
@@ -336,7 +337,7 @@ export default function RegistrationLookupModal({ isOpen, onClose }: Registratio
                           {member.phone && (
                             <div className="flex items-center gap-1.5">
                               <Phone className="w-3.5 h-3.5 text-stone-500 shrink-0" />
-                              <span>{member.phone}</span>
+                              <span>{formatIndianPhone(member.phone)}</span>
                             </div>
                           )}
                         </div>

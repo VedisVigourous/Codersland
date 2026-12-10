@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Shield, Users, Download, Zap, X, Check, RefreshCw, Key, Lock, Unlock, LogOut } from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
 import { sounds } from "@/lib/sounds";
+import { formatIndianPhone } from "@/lib/phone";
 
 interface TeamSummary {
   id: string;
@@ -145,21 +146,21 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
     ];
 
     const getDomainPhone = (team: TeamSummary, domain: string) =>
-      team.members?.find((m) => m.domain === domain)?.phone?.trim() || "";
+      formatIndianPhone(team.members?.find((m) => m.domain === domain)?.phone || "");
 
     const rows = teams.map((t) => {
       const leader = t.members?.find((m) => m.isLeader);
       const leadName = leader?.name || "Unassigned";
       const leadDomain = leader?.domain || "N/A";
       const leadEmail = leader?.email || "N/A";
-      const leadPhone = leader?.phone?.trim() || "";
+      const leadPhone = formatIndianPhone(leader?.phone || "");
       const allMembersFormatted =
         t.members
           ?.map(
             (m) =>
               `${m.name} (${m.domain}${m.isLeader ? " [LEAD]" : ""}${
                 m.email ? ` - ${m.email}` : ""
-              }${m.phone ? ` - Phone: ${m.phone}` : ""})`
+              }${m.phone ? ` - Phone: ${formatIndianPhone(m.phone)}` : ""})`
           )
           .join(" | ") || "";
 
@@ -385,7 +386,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                     const renderDomainCell = (domain: string, fallbackName: string) => {
                       const member = t.members?.find((m) => m.domain === domain);
                       const displayName = member?.name || fallbackName || "—";
-                      const phone = member?.phone?.trim();
+                      const phone = formatIndianPhone(member?.phone || "");
                       return (
                         <td className="p-3 text-zinc-200 align-top">
                           <div>{displayName}</div>
@@ -410,7 +411,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                               <div>★ {lead.name} ({lead.domain})</div>
                               {lead.phone?.trim() && (
                                 <div className="text-[10px] text-amber-200/70 font-normal mt-0.5 whitespace-nowrap">
-                                  {lead.phone.trim()}
+                                  {formatIndianPhone(lead.phone)}
                                 </div>
                               )}
                             </>

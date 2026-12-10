@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { Redis } from "@upstash/redis";
-import { isValidPhoneNumber } from "./phone";
+import { isValidPhoneNumber, formatIndianPhone } from "./phone";
 
 export interface TeamMember {
   name: string;
@@ -323,7 +323,7 @@ export async function registerTeam(input: RegisterInput): Promise<{
       if (!isValidPhoneNumber(m.phone)) {
         return {
           success: false,
-          error: `Please enter a valid phone number for Member #${i + 1} (${m.name}).`,
+          error: `Please enter a valid 10-digit phone number for Member #${i + 1} (${m.name}).`,
         };
       }
       const email = m.email?.trim().toLowerCase();
@@ -403,7 +403,7 @@ export async function registerTeam(input: RegisterInput): Promise<{
       members: input.members.map((m) => ({
         name: m.name.trim(),
         email: m.email?.trim() || "",
-        phone: m.phone?.trim() || "",
+        phone: formatIndianPhone(m.phone),
         isLeader: Boolean(m.isLeader),
         domain: m.domain,
       })),

@@ -7,6 +7,7 @@ import ArenaIntro from "./ArenaIntro";
 import ClubEmblem from "./ClubEmblem";
 import CornerFiligree from "./CornerFiligree";
 import { sounds } from "@/lib/sounds";
+import { extractIndianPhoneDigits } from "@/lib/phone";
 import {
   Sparkles,
   CheckCircle2,
@@ -357,14 +358,21 @@ export default function MobileScrollStage({
                   <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                     Phone / WhatsApp: *
                   </span>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={members[0].phone}
-                    onChange={(e) => updateMember(0, "phone", e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                  />
+                  <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                    <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                      placeholder="9876543210"
+                      value={members[0].phone}
+                      onChange={(e) => updateMember(0, "phone", extractIndianPhoneDigits(e.target.value))}
+                      className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                    />
+                  </div>
                 </label>
               </div>
 
@@ -471,14 +479,21 @@ export default function MobileScrollStage({
                   <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                     Phone / WhatsApp: *
                   </span>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={members[1].phone}
-                    onChange={(e) => updateMember(1, "phone", e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                  />
+                  <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                    <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                      placeholder="9876543210"
+                      value={members[1].phone}
+                      onChange={(e) => updateMember(1, "phone", extractIndianPhoneDigits(e.target.value))}
+                      className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                    />
+                  </div>
                 </label>
               </div>
 
@@ -585,14 +600,21 @@ export default function MobileScrollStage({
                   <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                     Phone / WhatsApp: *
                   </span>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={members[2].phone}
-                    onChange={(e) => updateMember(2, "phone", e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                  />
+                  <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                    <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                      placeholder="9876543210"
+                      value={members[2].phone}
+                      onChange={(e) => updateMember(2, "phone", extractIndianPhoneDigits(e.target.value))}
+                      className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                    />
+                  </div>
                 </label>
               </div>
 
@@ -699,14 +721,21 @@ export default function MobileScrollStage({
                   <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
                     Phone / WhatsApp: *
                   </span>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={members[3].phone}
-                    onChange={(e) => updateMember(3, "phone", e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
-                  />
+                  <div className="flex items-center rounded bg-stone-100 border border-stone-400 focus-within:border-red-600 overflow-hidden">
+                    <span className="px-2 py-1.5 bg-stone-200 border-r border-stone-400 text-stone-800 font-mono text-xs font-bold select-none shrink-0">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                      placeholder="9876543210"
+                      value={members[3].phone}
+                      onChange={(e) => updateMember(3, "phone", extractIndianPhoneDigits(e.target.value))}
+                      className="w-full px-2.5 py-1.5 bg-transparent text-stone-950 text-xs outline-none font-mono"
+                    />
+                  </div>
                 </label>
               </div>
 
@@ -856,14 +885,21 @@ export default function MobileScrollStage({
                       <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 block mt-1.5 mb-0.5">
                         Phone / WhatsApp: *
                       </span>
-                      <input
-                        type="tel"
-                        required
-                        value={m.phone}
-                        onChange={(e) => updateMember(idx, "phone", e.target.value)}
-                        placeholder="+91 98765 43210"
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
-                      />
+                      <div className="flex items-center rounded-lg bg-zinc-950/80 border border-zinc-800 focus-within:border-red-500 overflow-hidden transition-colors">
+                        <span className="px-2.5 py-1.5 bg-zinc-900 border-r border-zinc-800 text-zinc-400 font-mono text-xs font-bold select-none shrink-0">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          required
+                          value={m.phone}
+                          onChange={(e) => updateMember(idx, "phone", extractIndianPhoneDigits(e.target.value))}
+                          placeholder="9876543210"
+                          className="w-full px-2.5 py-1.5 bg-transparent text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px]"
+                        />
+                      </div>
                     </label>
                   </div>
                 ))}
