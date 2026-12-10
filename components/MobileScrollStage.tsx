@@ -353,6 +353,19 @@ export default function MobileScrollStage({
                   onChange={(e) => updateMember(0, "email", e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                 />
+                <label className="block">
+                  <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                    Phone / WhatsApp: *
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={members[0].phone}
+                    onChange={(e) => updateMember(0, "phone", e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                  />
+                </label>
               </div>
 
               <div className="pt-1">
@@ -454,6 +467,19 @@ export default function MobileScrollStage({
                   onChange={(e) => updateMember(1, "email", e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                 />
+                <label className="block">
+                  <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                    Phone / WhatsApp: *
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={members[1].phone}
+                    onChange={(e) => updateMember(1, "phone", e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                  />
+                </label>
               </div>
 
               <div className="pt-1">
@@ -555,6 +581,19 @@ export default function MobileScrollStage({
                   onChange={(e) => updateMember(2, "email", e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                 />
+                <label className="block">
+                  <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                    Phone / WhatsApp: *
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={members[2].phone}
+                    onChange={(e) => updateMember(2, "phone", e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                  />
+                </label>
               </div>
 
               <div className="pt-1">
@@ -656,6 +695,19 @@ export default function MobileScrollStage({
                   onChange={(e) => updateMember(3, "email", e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                 />
+                <label className="block">
+                  <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                    Phone / WhatsApp: *
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={members[3].phone}
+                    onChange={(e) => updateMember(3, "phone", e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                  />
+                </label>
               </div>
 
               <div className="pt-1">
@@ -800,6 +852,19 @@ export default function MobileScrollStage({
                       placeholder="student@abes.ac.in"
                       className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
                     />
+                    <label className="block">
+                      <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 block mt-1.5 mb-0.5">
+                        Phone / WhatsApp: *
+                      </span>
+                      <input
+                        type="tel"
+                        required
+                        value={m.phone}
+                        onChange={(e) => updateMember(idx, "phone", e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
+                      />
+                    </label>
                   </div>
                 ))}
               </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { isValidPhoneNumber } from "@/lib/phone";
+
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ClubEmblem from "./ClubEmblem";
@@ -120,6 +122,11 @@ export default function CardHeldRegistration() {
     for (let i = 0; i < 4; i++) {
       if (!members[i].name.trim()) {
         setErrorMessage(`Please enter Member #${i + 1}'s name.`);
+        setActiveMemberIdx(i);
+        return false;
+      }
+      if (!isValidPhoneNumber(members[i].phone)) {
+        setErrorMessage(`Please enter a valid phone number for Member #${i + 1} (${members[i].name}).`);
         setActiveMemberIdx(i);
         return false;
       }
@@ -616,11 +623,13 @@ export default function CardHeldRegistration() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-mono font-bold uppercase text-stone-800 mb-1">
-                        Phone / WhatsApp:
+                      <label htmlFor="member-phone" className="block text-xs font-mono font-bold uppercase text-stone-800 mb-1">
+                        Phone / WhatsApp: *
                       </label>
                       <input
                         type="tel"
+                        id="member-phone"
+                        required
                         placeholder="+91 98765 43210"
                         value={members[activeMemberIdx].phone}
                         onChange={(e) => updateMember(activeMemberIdx, "phone", e.target.value)}

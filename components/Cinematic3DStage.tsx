@@ -1,5 +1,7 @@
 "use client";
 
+import { isValidPhoneNumber } from "@/lib/phone";
+
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ClubEmblem from "./ClubEmblem";
@@ -179,6 +181,10 @@ export default function Cinematic3DStage() {
       if (!members[i].name.trim()) {
         setErrorMessage(`Member #${i + 1} name is missing. Please complete all 4 cards.`);
         goToSlide(i < 2 ? 2 : 3);
+        return;
+      }
+      if (!isValidPhoneNumber(members[i].phone)) {
+        setErrorMessage(`Please enter a valid phone number for Member #${i + 1} (${members[i].name}).`);
         return;
       }
     }
@@ -839,6 +845,19 @@ export default function Cinematic3DStage() {
                               onChange={(e) => updateMember(0, "email", e.target.value)}
                               className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
                             />
+                            <label className="block">
+                              <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                                Phone / WhatsApp: *
+                              </span>
+                              <input
+                                type="tel"
+                                required
+                                placeholder="+91 98765 43210"
+                                value={members[0].phone}
+                                onChange={(e) => updateMember(0, "phone", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
+                              />
+                            </label>
                           </div>
                         </div>
                       ) : (
@@ -931,6 +950,19 @@ export default function Cinematic3DStage() {
                               onChange={(e) => updateMember(1, "email", e.target.value)}
                               className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
                             />
+                            <label className="block">
+                              <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                                Phone / WhatsApp: *
+                              </span>
+                              <input
+                                type="tel"
+                                required
+                                placeholder="+91 98765 43210"
+                                value={members[1].phone}
+                                onChange={(e) => updateMember(1, "phone", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
+                              />
+                            </label>
                           </div>
                         </div>
                       ) : (
@@ -1073,6 +1105,19 @@ export default function Cinematic3DStage() {
                               onChange={(e) => updateMember(2, "email", e.target.value)}
                               className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
                             />
+                            <label className="block">
+                              <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                                Phone / WhatsApp: *
+                              </span>
+                              <input
+                                type="tel"
+                                required
+                                placeholder="+91 98765 43210"
+                                value={members[2].phone}
+                                onChange={(e) => updateMember(2, "phone", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
+                              />
+                            </label>
                           </div>
                         </div>
                       ) : (
@@ -1165,6 +1210,19 @@ export default function Cinematic3DStage() {
                               onChange={(e) => updateMember(3, "email", e.target.value)}
                               className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
                             />
+                            <label className="block">
+                              <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                                Phone / WhatsApp: *
+                              </span>
+                              <input
+                                type="tel"
+                                required
+                                placeholder="+91 98765 43210"
+                                value={members[3].phone}
+                                onChange={(e) => updateMember(3, "phone", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-900 text-xs outline-none"
+                              />
+                            </label>
                           </div>
                         </div>
                       ) : (

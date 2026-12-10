@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
       status: matched.status,
       visaDays: matched.visaDays,
       registeredAt: matched.registeredAt,
-      members: matched.members,
+      members: matched.members.map(({ phone, ...member }) => member),
       domainMap: matched.domainMap,
       activePlayerForDomain: activePlayer,
     });

@@ -1,5 +1,7 @@
 "use client";
 
+import { isValidPhoneNumber } from "@/lib/phone";
+
 import React, { useState, useRef, useEffect } from "react";
 import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence, MotionConfig } from "framer-motion";
 import ArenaHeader from "./ArenaHeader";
@@ -324,6 +326,10 @@ export default function ContinuousScrollStage() {
     for (let i = 0; i < 4; i++) {
       if (!members[i].name.trim()) {
         setErrorMessage(`Player #${i + 1} name is missing. Please enter all 4 player names.`);
+        return;
+      }
+      if (!isValidPhoneNumber(members[i].phone)) {
+        setErrorMessage(`Please enter a valid phone number for Member #${i + 1} (${members[i].name}).`);
         return;
       }
       const email = members[i].email.trim().toLowerCase();
@@ -796,6 +802,20 @@ export default function ContinuousScrollStage() {
                       onChange={(e) => updateMember(0, "email", e.target.value)}
                       className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                     />
+                    <label className="block">
+                      <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                        Phone / WhatsApp: *
+                      </span>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={members[0].phone}
+                        onFocus={() => handleFocusCard("m0", 3)}
+                        onChange={(e) => updateMember(0, "phone", e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                      />
+                    </label>
                   </div>
                   <div className="pt-0.5">
                     <button
@@ -867,6 +887,20 @@ export default function ContinuousScrollStage() {
                       onChange={(e) => updateMember(1, "email", e.target.value)}
                       className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                     />
+                    <label className="block">
+                      <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                        Phone / WhatsApp: *
+                      </span>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={members[1].phone}
+                        onFocus={() => handleFocusCard("m1", 3)}
+                        onChange={(e) => updateMember(1, "phone", e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                      />
+                    </label>
                   </div>
                   <div className="pt-0.5">
                     <button
@@ -951,6 +985,20 @@ export default function ContinuousScrollStage() {
                       onChange={(e) => updateMember(2, "email", e.target.value)}
                       className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                     />
+                    <label className="block">
+                      <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                        Phone / WhatsApp: *
+                      </span>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={members[2].phone}
+                        onFocus={() => handleFocusCard("m2", 4)}
+                        onChange={(e) => updateMember(2, "phone", e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                      />
+                    </label>
                   </div>
                   <div className="pt-0.5">
                     <button
@@ -1022,6 +1070,20 @@ export default function ContinuousScrollStage() {
                       onChange={(e) => updateMember(3, "email", e.target.value)}
                       className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
                     />
+                    <label className="block">
+                      <span className="text-[10px] font-mono uppercase font-bold text-stone-700 block mt-1 mb-0.5">
+                        Phone / WhatsApp: *
+                      </span>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={members[3].phone}
+                        onFocus={() => handleFocusCard("m3", 4)}
+                        onChange={(e) => updateMember(3, "phone", e.target.value)}
+                        className="w-full px-2.5 py-1.5 rounded bg-stone-100 border border-stone-400 focus:border-red-600 text-stone-950 text-xs outline-none"
+                      />
+                    </label>
                   </div>
                   <div className="pt-0.5">
                     <button
@@ -1157,6 +1219,19 @@ export default function ContinuousScrollStage() {
                             placeholder="student@abes.ac.in"
                             className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
                           />
+                          <label className="block">
+                            <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 block mt-1.5 mb-0.5">
+                              Phone / WhatsApp: *
+                            </span>
+                            <input
+                              type="tel"
+                              required
+                              value={m.phone}
+                              onChange={(e) => updateMember(idx, "phone", e.target.value)}
+                              placeholder="+91 98765 43210"
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
+                            />
+                          </label>
                         </div>
                       ))}
                     </div>

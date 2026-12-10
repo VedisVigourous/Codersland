@@ -64,7 +64,7 @@ export async function GET() {
         clubName: t.clubName,
         registeredAt: t.registeredAt,
         domainMap: t.domainMap,
-        members: t.members,
+        members: t.members.map(({ phone, ...member }) => member),
       })),
     });
   } catch (err) {
