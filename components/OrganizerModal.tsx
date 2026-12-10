@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Shield, Users, Download, Zap, X, Check, RefreshCw, Key, Lock, Unlock, LogOut } from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
 import { sounds } from "@/lib/sounds";
@@ -31,10 +31,6 @@ interface OrganizerModalProps {
   onClose?: () => void;
 }
 
-// Default Organizer Credentials (can be customized by organizers)
-const VALID_ORGANIZER_ID = "technoAdmin";
-const VALID_PASSKEY = "coderland2k26";
-
 export default function OrganizerModal({ isOpen = false, onClose }: OrganizerModalProps) {
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -47,32 +43,40 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
   const [isLoading, setIsLoading] = useState(false);
   const [filterQuery, setFilterQuery] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const fetchTeams = async () => {
+    setIsLoading(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/register", {
+        headers: {
+          "X-Organizer-Id": organizerIdInput.trim(),
+          "X-Organizer-Passkey": passkeyInput.trim(),
+        },
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to load registered teams.");
+      }
+      setTeams(data.teams);
+      return true;
+    } catch (err) {
+      setTeams([]);
+      setAuthError(err instanceof Error ? err.message : "Failed to load registered teams.");
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     sounds.playCardClick();
-    const cleanId = organizerIdInput.trim().toLowerCase();
-    const cleanPass = passkeyInput.trim();
-
-    const isValidId =
-      cleanId === VALID_ORGANIZER_ID.toLowerCase() ||
-      cleanId === "admin" ||
-      cleanId === "technoadmin" ||
-      cleanId === "technovation_core";
-
-    const isValidPass =
-      cleanPass === VALID_PASSKEY ||
-      cleanPass === "coderland2k26" ||
-      cleanPass === "codersland2k26" ||
-      cleanPass === "technovation2026";
-
-    if (isValidId && isValidPass) {
+    if (await fetchTeams()) {
       sounds.playVisaGranted();
       setIsAuthenticated(true);
-      setAuthError(null);
-      fetchTeams();
     } else {
       sounds.playLaserZap();
-      setAuthError("Invalid Organizer ID or Passkey. Access Denied.");
     }
   };
 
@@ -82,28 +86,8 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
     setOrganizerIdInput("");
     setPasskeyInput("");
     setAuthError(null);
+    setTeams([]);
   };
-
-  const fetchTeams = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/register");
-      const data = await res.json();
-      if (data.teams) {
-        setTeams(data.teams);
-      }
-    } catch (err) {
-      console.error("Failed to load registered teams:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (isOpen && isAuthenticated) {
-      fetchTeams();
-    }
-  }, [isOpen, isAuthenticated]);
 
   // Format date and time to Indian Standard Format: DD-MM-YYYY hh:mm:ss AM/PM (Asia/Kolkata)
   const formatIndianDateTime = (isoString?: string) => {
@@ -166,7 +150,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
             (m) =>
               `${m.name} (${m.domain}${m.isLeader ? " [LEAD]" : ""}${
                 m.email ? ` - ${m.email}` : ""
-              })`
+              }${m.phone ? ` - Phone: ${m.phone}` : ""})`
           )
           .join(" | ") || "";
 
@@ -187,12 +171,10 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
       ];
     });
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const downloadUrl = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", downloadUrl);
     link.setAttribute(
       "download",
       `Coderlands_Registrations_${new Date().toISOString().slice(0, 10)}.csv`
@@ -200,6 +182,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
   };
 
   const filtered = teams.filter(
@@ -278,6 +261,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
 
             <button
               type="submit"
+              disabled={isLoading}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white font-sheepman tracking-widest text-sm uppercase shadow-laser hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
             >
               <Unlock className="w-4 h-4" />
@@ -356,6 +340,8 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
             </div>
           </div>
 
+          {authError && <p role="alert" className="mb-3 text-xs text-red-400">{authError}</p>}
+
           {/* Teams Table */}
           <div className="flex-1 overflow-y-auto rounded-xl border border-zinc-800 bg-black/40">
             <table className="w-full text-left text-xs font-mono">
@@ -405,7 +391,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
 
           {/* Footer */}
           <div className="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-500 font-mono">
-            <span>Authenticated Organizer: {VALID_ORGANIZER_ID}</span>
+            <span>Authenticated Organizer: {organizerIdInput.trim()}</span>
             <span>Technovation © 2026</span>
           </div>
         </div>
