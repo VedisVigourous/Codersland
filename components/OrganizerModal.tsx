@@ -131,19 +131,28 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
       "TEAM_LEAD_NAME",
       "LEAD_DOMAIN",
       "LEAD_EMAIL",
+      "LEAD_PHONE",
       "WEBDEV_SPECIALIST",
+      "WEBDEV_PHONE",
       "CYBERSECURITY_SPECIALIST",
+      "CYBERSECURITY_PHONE",
       "CLOUD_SPECIALIST",
+      "CLOUD_PHONE",
       "NETWORKING_SPECIALIST",
+      "NETWORKING_PHONE",
       "ALL_MEMBERS_ROSTER",
       "REGISTRATION_DATE_TIME (IST)",
     ];
+
+    const getDomainPhone = (team: TeamSummary, domain: string) =>
+      team.members?.find((m) => m.domain === domain)?.phone?.trim() || "";
 
     const rows = teams.map((t) => {
       const leader = t.members?.find((m) => m.isLeader);
       const leadName = leader?.name || "Unassigned";
       const leadDomain = leader?.domain || "N/A";
       const leadEmail = leader?.email || "N/A";
+      const leadPhone = leader?.phone?.trim() || "";
       const allMembersFormatted =
         t.members
           ?.map(
@@ -162,10 +171,15 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
         `"${leadName.replace(/"/g, '""')}"`,
         `"${leadDomain}"`,
         `"${leadEmail}"`,
+        `"${leadPhone.replace(/"/g, '""')}"`,
         `"${(t.domainMap.webDev || "").replace(/"/g, '""')}"`,
+        `"${getDomainPhone(t, "Web Development").replace(/"/g, '""')}"`,
         `"${(t.domainMap.cybersecurity || "").replace(/"/g, '""')}"`,
+        `"${getDomainPhone(t, "Cybersecurity").replace(/"/g, '""')}"`,
         `"${(t.domainMap.cloud || "").replace(/"/g, '""')}"`,
+        `"${getDomainPhone(t, "Cloud").replace(/"/g, '""')}"`,
         `"${(t.domainMap.networking || "").replace(/"/g, '""')}"`,
+        `"${getDomainPhone(t, "Networking").replace(/"/g, '""')}"`,
         `"${allMembersFormatted.replace(/"/g, '""')}"`,
         `"${formatIndianDateTime(t.registeredAt)}"`,
       ];
@@ -368,19 +382,46 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                 ) : (
                   filtered.map((t) => {
                     const lead = t.members?.find((m) => m.isLeader);
+                    const renderDomainCell = (domain: string, fallbackName: string) => {
+                      const member = t.members?.find((m) => m.domain === domain);
+                      const displayName = member?.name || fallbackName || "—";
+                      const phone = member?.phone?.trim();
+                      return (
+                        <td className="p-3 text-zinc-200 align-top">
+                          <div>{displayName}</div>
+                          {phone && (
+                            <div className="text-[10px] text-zinc-400 mt-0.5 whitespace-nowrap">
+                              {phone}
+                            </div>
+                          )}
+                        </td>
+                      );
+                    };
+
                     return (
                       <tr key={t.id} className="hover:bg-red-950/20 transition-colors">
-                        <td className="p-3 font-bold text-red-400 whitespace-nowrap">{t.id}</td>
-                        <td className="p-3 font-mono font-bold text-amber-300 whitespace-nowrap">{t.passcode || "—"}</td>
-                        <td className="p-3 font-sheepman text-sm text-zinc-100">{t.teamName}</td>
-                        <td className="p-3 text-zinc-400">{t.clubName}</td>
-                        <td className="p-3 text-amber-400 font-medium">
-                          {lead ? `★ ${lead.name} (${lead.domain})` : "—"}
+                        <td className="p-3 font-bold text-red-400 whitespace-nowrap align-top">{t.id}</td>
+                        <td className="p-3 font-mono font-bold text-amber-300 whitespace-nowrap align-top">{t.passcode || "—"}</td>
+                        <td className="p-3 font-sheepman text-sm text-zinc-100 align-top">{t.teamName}</td>
+                        <td className="p-3 text-zinc-400 align-top">{t.clubName}</td>
+                        <td className="p-3 text-amber-400 font-medium align-top">
+                          {lead ? (
+                            <>
+                              <div>★ {lead.name} ({lead.domain})</div>
+                              {lead.phone?.trim() && (
+                                <div className="text-[10px] text-amber-200/70 font-normal mt-0.5 whitespace-nowrap">
+                                  {lead.phone.trim()}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            "—"
+                          )}
                         </td>
-                        <td className="p-3 text-zinc-200">{t.domainMap.webDev}</td>
-                        <td className="p-3 text-zinc-200">{t.domainMap.cybersecurity}</td>
-                        <td className="p-3 text-zinc-200">{t.domainMap.cloud}</td>
-                        <td className="p-3 text-zinc-200">{t.domainMap.networking}</td>
+                        {renderDomainCell("Web Development", t.domainMap.webDev)}
+                        {renderDomainCell("Cybersecurity", t.domainMap.cybersecurity)}
+                        {renderDomainCell("Cloud", t.domainMap.cloud)}
+                        {renderDomainCell("Networking", t.domainMap.networking)}
                       </tr>
                     );
                   })
