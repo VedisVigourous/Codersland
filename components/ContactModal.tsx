@@ -11,7 +11,7 @@ interface ContactModalProps {
 }
 
 const CONTACTS = [
-  { name: "Shresth Keshari", phone: "+918826345353" },
+  { name: "Shresth", phone: "+918826345353" },
   { name: "Yash Prajapati", phone: "+916393961898" },
 ];
 
