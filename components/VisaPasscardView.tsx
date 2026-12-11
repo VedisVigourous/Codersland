@@ -205,14 +205,14 @@ export default function VisaPasscardView({
           {/* =================================================================== */}
           {/* COMPACT CENTERED CODERLANDS HEADER (NO NAVBAR)                     */}
           {/* =================================================================== */}
-          <header className="flex flex-col items-center justify-center pt-1 pb-1 relative z-40">
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <ClubEmblem size={20} />
-              <span className="font-techno text-[9px] tracking-[0.25em] text-[#ff113a] font-bold uppercase">
+          <header className="flex flex-col items-center justify-center pt-3 sm:pt-5 pb-2 relative z-40 text-center">
+            <div className="flex items-center gap-2 mb-1">
+              <ClubEmblem size={30} />
+              <span className="font-techno text-xs sm:text-sm tracking-[0.3em] text-[#ff113a] font-bold uppercase">
                 TECHNOVATION PRESENTS
               </span>
             </div>
-            <h1 className="font-baroque text-3xl sm:text-4xl text-zinc-100 tracking-wide leading-tight drop-shadow-[0_5px_15px_rgba(255,17,58,0.4)]">
+            <h1 className="font-baroque text-5xl sm:text-7xl md:text-8xl text-zinc-100 tracking-wide leading-none drop-shadow-[0_8px_28px_rgba(255,17,58,0.45)]">
               Coderlands
             </h1>
           </header>
