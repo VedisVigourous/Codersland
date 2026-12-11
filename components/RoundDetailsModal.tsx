@@ -59,7 +59,7 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
             <ClubEmblem size={30} />
             <div>
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-red-400">
-                {isRound1 ? "Round I · Day 1 · ♠" : "Round 2 · Day 2 · ♥"}
+                {isRound1 ? "Round I · 14 Dec · 1:30 PM · ♠" : "Round 2 · 15 Dec · After College · ♥"}
               </div>
               <h2 id="round-modal-title" className="font-sheepman text-2xl sm:text-3xl font-black tracking-wide text-white uppercase leading-none mt-0.5">
                 {isRound1 ? "FOURFOLD" : "GAMBiT"}
@@ -83,10 +83,16 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
             <>
               {/* Tagline & 4 Domains */}
               <div className="rounded-xl bg-[#1a0f14] border border-red-900/30 p-4">
-                <p className="text-stone-300 text-xs sm:text-sm mb-3">
-                  Four technical domain-based challenges paired with a team-wide debugging sheet.{" "}
-                  <span className="text-red-400 font-semibold">Only the top 7 teams will qualify for Round 2.</span>
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <p className="text-stone-300 text-xs sm:text-sm">
+                    Four technical domain-based challenges paired with a team-wide debugging sheet.{" "}
+                    <span className="text-red-400 font-semibold">Only the top 7 teams will qualify for Round 2.</span>
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-950/70 border border-red-800/60 text-red-200 shrink-0">
+                    <Clock className="w-3 h-3 text-red-400" />
+                    14 Dec · 1:30 PM
+                  </span>
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {ROUND1_DOMAINS.map(({ name, icon: Icon }, idx) => (
                     <div
