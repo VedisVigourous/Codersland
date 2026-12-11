@@ -488,7 +488,7 @@ export default function VisaPasscardView({
       )}
 
       {/* Compact Footer */}
-      <footer className="relative z-40 text-center py-1 border-t border-red-950/40 text-[9px] font-mono text-zinc-600">
+      <footer className="relative z-40 text-center py-1.5 border-t border-red-900/50 text-[10px] font-mono tracking-wider text-[#efad98]/85">
         <span>CODERLANDS 2026 • TECHNOVATION CLUB • RAMAN BLOCK</span>
       </footer>
     </div>
