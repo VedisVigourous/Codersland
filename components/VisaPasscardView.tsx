@@ -378,7 +378,7 @@ export default function VisaPasscardView({
           <div className="flex items-end justify-between border-t border-amber-900/25 pt-2.5 mt-1 text-[8px] font-mono text-stone-600 relative z-10 px-3.5 sm:px-4">
             <div className="flex flex-col text-left">
               <span className="font-bold text-stone-800 uppercase tracking-wide">VENUE: SEMINAR HALL 1</span>
-              <span className="text-stone-500">Raman Block · 26–27 Nov</span>
+              <span className="text-stone-500">Raman Block · 14–15 Dec</span>
             </div>
             <div className="flex flex-col text-right">
               <span className="font-bold text-red-700 uppercase tracking-wide">CODERLANDS VISA</span>
