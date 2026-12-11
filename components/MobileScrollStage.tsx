@@ -18,6 +18,7 @@ import {
   ArrowRight,
   Shield,
   Award,
+  Phone,
 } from "lucide-react";
 import type { MemberData } from "./ContinuousScrollStage";
 
@@ -39,6 +40,7 @@ interface MobileScrollStageProps {
   copyCredentials: () => void;
   onSelectRound?: (round: "round1" | "round2") => void;
   onAlreadyRegistered?: () => void;
+  onOpenContact?: () => void;
 }
 
 export default function MobileScrollStage({
@@ -59,6 +61,7 @@ export default function MobileScrollStage({
   copyCredentials,
   onSelectRound,
   onAlreadyRegistered,
+  onOpenContact,
 }: MobileScrollStageProps) {
   const briefingRef = useRef<HTMLElement>(null);
   const card1Ref = useRef<HTMLDivElement>(null);
@@ -881,11 +884,7 @@ export default function MobileScrollStage({
                       placeholder="student@abes.ac.in"
                       className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
                     />
-                    <label className="block">
-                      <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 block mt-1.5 mb-0.5">
-                        Phone / WhatsApp: *
-                      </span>
-                      <div className="flex items-center rounded-lg bg-zinc-950/80 border border-zinc-800 focus-within:border-red-500 overflow-hidden transition-colors">
+                      <div className="flex items-center rounded-lg bg-zinc-950/80 border border-zinc-800 focus-within:border-red-500 overflow-hidden transition-colors mt-1.5">
                         <span className="px-2.5 py-1.5 bg-zinc-900 border-r border-zinc-800 text-zinc-400 font-mono text-xs font-bold select-none shrink-0">
                           +91
                         </span>
@@ -900,7 +899,6 @@ export default function MobileScrollStage({
                           className="w-full px-2.5 py-1.5 bg-transparent text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px]"
                         />
                       </div>
-                    </label>
                   </div>
                 ))}
               </div>
@@ -1008,6 +1006,17 @@ export default function MobileScrollStage({
       {/* Bottom Minimal Info */}
       <footer className="arena-footer">
         <span>ABES Engineering College · Ghaziabad</span>
+        {onOpenContact && (
+          <button
+            type="button"
+            onClick={onOpenContact}
+            aria-label="Contact Us"
+            className="flex items-center gap-1.5 hover:text-[#ff113a] transition-colors cursor-pointer"
+          >
+            <Phone className="w-3.5 h-3.5 shrink-0" />
+            <span>Contact Us</span>
+          </button>
+        )}
       </footer>
     </div>
   );

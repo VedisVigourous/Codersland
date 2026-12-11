@@ -11,6 +11,7 @@ import RoyalDirectCard from "./RoyalDirectCard";
 import OrganizerModal from "./OrganizerModal";
 import RoundDetailsModal, { type RoundKey } from "./RoundDetailsModal";
 import RegistrationLookupModal from "./RegistrationLookupModal";
+import ContactModal from "./ContactModal";
 import MobileScrollStage from "./MobileScrollStage";
 import VisaPasscardView from "./VisaPasscardView";
 import CornerFiligree from "./CornerFiligree";
@@ -30,6 +31,7 @@ import {
   Network,
   Instagram,
   Linkedin,
+  Phone,
 } from "lucide-react";
 
 export type DomainType = "Web Development" | "Cybersecurity" | "Cloud" | "Networking";
@@ -64,6 +66,7 @@ export default function ContinuousScrollStage() {
   const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
   const [selectedRound, setSelectedRound] = useState<RoundKey | null>(null);
   const [isLookupOpen, setIsLookupOpen] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
 
   // Form State
   const [clubName, setClubName] = useState("");
@@ -427,6 +430,7 @@ export default function ContinuousScrollStage() {
       <OrganizerModal isOpen={isOrganizerOpen} onClose={() => setIsOrganizerOpen(false)} />
       <RoundDetailsModal round={selectedRound} onClose={() => setSelectedRound(null)} />
       <RegistrationLookupModal isOpen={isLookupOpen} onClose={() => setIsLookupOpen(false)} />
+      <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
 
       {/* ===================================================================== */}
       {/* MOBILE RESPONSIVE VIEW (Minimalist Single-Card Scroll Sequence)       */}
@@ -452,6 +456,10 @@ export default function ContinuousScrollStage() {
           onAlreadyRegistered={() => {
             sounds.playCardClick();
             setIsLookupOpen(true);
+          }}
+          onOpenContact={() => {
+            sounds.playCardClick();
+            setIsContactOpen(true);
           }}
         />
       </div>
@@ -1247,26 +1255,21 @@ export default function ContinuousScrollStage() {
                             placeholder="student@abes.ac.in"
                             className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 focus:border-red-500 text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px] transition-colors"
                           />
-                          <label className="block">
-                            <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 block mt-1.5 mb-0.5">
-                              Phone / WhatsApp: *
+                          <div className="flex items-center rounded-lg bg-zinc-950/80 border border-zinc-800 focus-within:border-red-500 overflow-hidden transition-colors mt-1.5">
+                            <span className="px-2.5 py-1.5 bg-zinc-900 border-r border-zinc-800 text-zinc-400 font-mono text-xs font-bold select-none shrink-0">
+                              +91
                             </span>
-                            <div className="flex items-center rounded-lg bg-zinc-950/80 border border-zinc-800 focus-within:border-red-500 overflow-hidden transition-colors">
-                              <span className="px-2.5 py-1.5 bg-zinc-900 border-r border-zinc-800 text-zinc-400 font-mono text-xs font-bold select-none shrink-0">
-                                +91
-                              </span>
-                              <input
-                                type="tel"
-                                inputMode="numeric"
-                                maxLength={10}
-                                required
-                                value={m.phone}
-                                onChange={(e) => updateMember(idx, "phone", extractIndianPhoneDigits(e.target.value))}
-                                placeholder="9876543210"
-                                className="w-full px-2.5 py-1.5 bg-transparent text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px]"
-                              />
-                            </div>
-                          </label>
+                            <input
+                              type="tel"
+                              inputMode="numeric"
+                              maxLength={10}
+                              required
+                              value={m.phone}
+                              onChange={(e) => updateMember(idx, "phone", extractIndianPhoneDigits(e.target.value))}
+                              placeholder="9876543210"
+                              className="w-full px-2.5 py-1.5 bg-transparent text-zinc-200 text-xs outline-none font-mono placeholder:text-zinc-600 placeholder:text-[11px]"
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -1403,6 +1406,18 @@ export default function ContinuousScrollStage() {
               <Linkedin className="w-4 h-4 shrink-0" />
               <span>Technovation</span>
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playCardClick();
+                setIsContactOpen(true);
+              }}
+              aria-label="Contact Us"
+              className="flex items-center gap-1.5 hover:text-[#ff113a] transition-colors cursor-pointer"
+            >
+              <Phone className="w-4 h-4 shrink-0" />
+              <span>Contact Us</span>
+            </button>
           </div>
         </footer>
       </div>

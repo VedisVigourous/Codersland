@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, UsersRound } from "lucide-react";
+import { CalendarDays, MapPin, Clock } from "lucide-react";
 
 export default function ArenaIntro({
   onRegister,
@@ -33,7 +33,7 @@ export default function ArenaIntro({
       <ul className="arena-event-facts">
         <li><CalendarDays size={18} aria-hidden="true" /><span>14-15 December 2026</span></li>
         <li><MapPin size={18} aria-hidden="true" /><span>Seminar Hall 1, Raman Block<small>ABES Engineering College</small></span></li>
-        <li><UsersRound size={18} aria-hidden="true" /><span>Teams of four</span></li>
+        <li><Clock size={18} aria-hidden="true" /><span>14 Dec: 1:30 PM<small>15 Dec: After College</small></span></li>
       </ul>
     </div>
   );
