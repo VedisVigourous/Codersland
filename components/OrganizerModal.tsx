@@ -292,7 +292,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
         /* =================================================================== */
         /* CASE 2: UNLOCKED ORGANIZER CONSOLE (REGISTRY & CSV EXPORT)          */
         /* =================================================================== */
-        <div className="w-full max-w-4xl max-h-[90vh] bg-[#0c0c14] border border-red-900/60 rounded-2xl p-6 flex flex-col shadow-laser overflow-hidden animate-fadeIn">
+        <div className="w-full max-w-[96vw] xl:max-w-[1400px] max-h-[90vh] bg-[#0c0c14] border border-red-900/60 rounded-2xl p-6 flex flex-col shadow-laser overflow-hidden animate-fadeIn">
           {/* Modal Header */}
           <div className="flex items-center justify-between border-b border-red-900/40 pb-4 mb-4">
             <div className="flex items-center gap-3">
@@ -358,19 +358,19 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
           {authError && <p role="alert" className="mb-3 text-xs text-red-400">{authError}</p>}
 
           {/* Teams Table */}
-          <div className="flex-1 overflow-y-auto rounded-xl border border-zinc-800 bg-black/40">
+          <div className="flex-1 overflow-y-auto overflow-x-auto rounded-xl border border-zinc-800 bg-black/40 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <table className="w-full text-left text-xs font-mono">
               <thead className="bg-zinc-900/80 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800 sticky top-0">
                 <tr>
-                  <th className="p-3">Team ID</th>
-                  <th className="p-3">Passcode</th>
-                  <th className="p-3">Team Name</th>
-                  <th className="p-3">Club</th>
-                  <th className="p-3">Team Lead</th>
-                  <th className="p-3">WebDev</th>
-                  <th className="p-3">Cyber</th>
-                  <th className="p-3">Cloud</th>
-                  <th className="p-3">Network</th>
+                  <th className="px-2.5 py-3">Team ID</th>
+                  <th className="px-2.5 py-3">Passcode</th>
+                  <th className="px-2.5 py-3">Team Name</th>
+                  <th className="px-2.5 py-3">Club</th>
+                  <th className="px-2.5 py-3">Team Lead</th>
+                  <th className="px-2.5 py-3">WebDev</th>
+                  <th className="px-2.5 py-3">Cyber</th>
+                  <th className="px-2.5 py-3">Cloud</th>
+                  <th className="px-2.5 py-3">Network</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
