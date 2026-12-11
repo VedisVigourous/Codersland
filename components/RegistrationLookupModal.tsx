@@ -19,8 +19,10 @@ import {
   RotateCcw,
   Calendar,
   Ticket,
+  Download,
 } from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
+import VisaPasscardView from "./VisaPasscardView";
 import { sounds } from "@/lib/sounds";
 import { formatIndianPhone } from "@/lib/phone";
 
@@ -34,6 +36,7 @@ interface LookupMember {
 
 interface LookupTeamResult {
   teamId: string;
+  passcode?: string;
   teamName: string;
   clubName: string;
   status?: string;
@@ -65,6 +68,7 @@ export default function RegistrationLookupModal({ isOpen, onClose }: Registratio
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [team, setTeam] = useState<LookupTeamResult | null>(null);
+  const [showCard, setShowCard] = useState(false);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -88,12 +92,14 @@ export default function RegistrationLookupModal({ isOpen, onClose }: Registratio
 
   const handleClose = () => {
     sounds.playCardClick();
+    setShowCard(false);
     onClose();
   };
 
   const handleReset = () => {
     sounds.playCardClick();
     setTeam(null);
+    setShowCard(false);
     setError(null);
     setCopied(false);
     setTimeout(() => inputRef.current?.focus(), 60);
@@ -256,6 +262,23 @@ export default function RegistrationLookupModal({ isOpen, onClose }: Registratio
                 </div>
               )}
             </form>
+          ) : showCard ? (
+            <VisaPasscardView
+              embedded
+              registeredTeam={{
+                id: team.teamId,
+                passcode: team.passcode || "CODER-VISA",
+                clubName: team.clubName,
+                teamName: team.teamName,
+                members: team.members,
+                registeredAt: team.registeredAt || new Date().toISOString(),
+                domainMap: team.domainMap,
+              }}
+              onReset={() => {
+                sounds.playCardClick();
+                setShowCard(false);
+              }}
+            />
           ) : (
             <div className="space-y-4">
               {/* Top Dossier Summary */}
@@ -358,23 +381,37 @@ export default function RegistrationLookupModal({ isOpen, onClose }: Registratio
                   <span>Lookup Another ID</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleCopySummary}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-950/70 hover:bg-red-900/70 border border-red-800/60 text-red-100 text-xs font-medium transition-colors"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Copied Summary</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Team Summary</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playCardClick();
+                      setShowCard(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff113a] hover:bg-[#e00e33] text-white text-xs font-semibold transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download Visa Card</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-950/70 hover:bg-red-900/70 border border-red-800/60 text-red-100 text-xs font-medium transition-colors"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Copied Summary</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Team Summary</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           )}

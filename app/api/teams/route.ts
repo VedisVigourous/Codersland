@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       authenticated: true,
       teamId: matched.id,
+      passcode: matched.passcode,
       teamName: matched.teamName,
       clubName: matched.clubName,
       status: matched.status,

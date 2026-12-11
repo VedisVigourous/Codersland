@@ -47,6 +47,7 @@ interface VisaPasscardViewProps {
   audioEnabled?: boolean;
   toggleSound?: () => void;
   onOpenOrganizer?: () => void;
+  embedded?: boolean;
 }
 
 export default function VisaPasscardView({
@@ -55,6 +56,7 @@ export default function VisaPasscardView({
   audioEnabled,
   toggleSound,
   onOpenOrganizer,
+  embedded = false,
 }: VisaPasscardViewProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -191,26 +193,36 @@ export default function VisaPasscardView({
   };
 
   return (
-    <div className="arena-visa relative min-h-screen w-full text-zinc-100 flex flex-col justify-between items-center py-2 px-3 sm:px-4 select-none overflow-x-hidden">
-      {/* =================================================================== */}
-      {/* COMPACT CENTERED CODERLANDS HEADER (NO NAVBAR)                     */}
-      {/* =================================================================== */}
-      <header className="flex flex-col items-center justify-center pt-1 pb-1 relative z-40">
-        <div className="flex items-center gap-1.5 mb-0.5">
-          <ClubEmblem size={20} />
-          <span className="font-techno text-[9px] tracking-[0.25em] text-[#ff113a] font-bold uppercase">
-            TECHNOVATION PRESENTS
-          </span>
-        </div>
-        <h1 className="font-baroque text-3xl sm:text-4xl text-zinc-100 tracking-wide leading-tight drop-shadow-[0_5px_15px_rgba(255,17,58,0.4)]">
-          Coderlands
-        </h1>
-      </header>
+    <div
+      className={
+        embedded
+          ? "relative w-full text-zinc-100 flex flex-col items-center py-1 select-none"
+          : "arena-visa relative min-h-screen w-full text-zinc-100 flex flex-col justify-between items-center py-2 px-3 sm:px-4 select-none overflow-x-hidden"
+      }
+    >
+      {!embedded && (
+        <>
+          {/* =================================================================== */}
+          {/* COMPACT CENTERED CODERLANDS HEADER (NO NAVBAR)                     */}
+          {/* =================================================================== */}
+          <header className="flex flex-col items-center justify-center pt-1 pb-1 relative z-40">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <ClubEmblem size={20} />
+              <span className="font-techno text-[9px] tracking-[0.25em] text-[#ff113a] font-bold uppercase">
+                TECHNOVATION PRESENTS
+              </span>
+            </div>
+            <h1 className="font-baroque text-3xl sm:text-4xl text-zinc-100 tracking-wide leading-tight drop-shadow-[0_5px_15px_rgba(255,17,58,0.4)]">
+              Coderlands
+            </h1>
+          </header>
 
-      {toggleSound && (
-        <div className="arena-visa-sound">
-          <SoundToggle enabled={Boolean(audioEnabled)} onToggle={toggleSound} />
-        </div>
+          {toggleSound && (
+            <div className="arena-visa-sound">
+              <SoundToggle enabled={Boolean(audioEnabled)} onToggle={toggleSound} />
+            </div>
+          )}
+        </>
       )}
 
       {/* Main Isolated Card Arena */}
@@ -437,7 +449,7 @@ export default function VisaPasscardView({
             className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition-colors pt-0.5 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>Register Another Team</span>
+            <span>{embedded ? "Back to Squad Dossier" : "Register Another Team"}</span>
           </button>
         </motion.div>
       </main>
