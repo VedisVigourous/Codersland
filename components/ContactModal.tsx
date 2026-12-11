@@ -12,7 +12,7 @@ interface ContactModalProps {
 
 const CONTACTS = [
   { name: "Shresth", phone: "+918826345353" },
-  { name: "Yash Prajapati", phone: "+916393961898" },
+  { name: "Yash", phone: "+916393961898" },
 ];
 
 export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
