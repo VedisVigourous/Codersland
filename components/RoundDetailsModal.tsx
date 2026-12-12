@@ -43,7 +43,8 @@ export default function RoundDetailsModal({ round, onClose }: RoundDetailsModalP
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5 overflow-y-auto"
+      data-lenis-prevent
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5 overflow-y-auto overscroll-contain"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"

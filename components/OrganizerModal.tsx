@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Shield, Users, Download, Zap, X, Check, RefreshCw, Key, Lock, Unlock, LogOut } from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
 import { sounds } from "@/lib/sounds";
@@ -207,10 +207,22 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
       t.id.toLowerCase().includes(filterQuery.toLowerCase())
   );
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-lg animate-fadeIn">
+    <div
+      data-lenis-prevent
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-lg animate-fadeIn overscroll-contain"
+    >
       {/* =================================================================== */}
       {/* CASE 1: LOCKED ORGANIZER GATE (ID & PASSKEY REQUIRED)               */}
       {/* =================================================================== */}
@@ -358,7 +370,10 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
           {authError && <p role="alert" className="mb-3 text-xs text-red-400">{authError}</p>}
 
           {/* Teams Table */}
-          <div className="flex-1 overflow-y-auto overflow-x-auto rounded-xl border border-zinc-800 bg-black/40 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto overflow-x-auto overscroll-contain rounded-xl border border-zinc-800 bg-black/40 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
             <table className="w-full text-left text-xs font-mono">
               <thead className="bg-zinc-900/80 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800 sticky top-0">
                 <tr>

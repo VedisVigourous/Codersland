@@ -46,7 +46,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+      data-lenis-prevent
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overscroll-contain"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
