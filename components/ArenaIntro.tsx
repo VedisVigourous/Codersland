@@ -29,6 +29,12 @@ export default function ArenaIntro({
           <button type="button" className="arena-action" onClick={onRegister}>Start registration</button>
           <button type="button" className="arena-text-action" onClick={handleAlreadyRegistered}>Already Registered</button>
         </div>
+        <p className="arena-registration-deadline">
+          Registrations close on{" "}
+          <time dateTime="2026-12-13T20:00:00+05:30">
+            Sunday, 13 December 2026, at <span>8:00 PM (IST)</span>
+          </time>.
+        </p>
       </div>
       <ul className="arena-event-facts">
         <li><CalendarDays size={18} aria-hidden="true" /><span>14-15 December 2026</span></li>

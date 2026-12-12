@@ -326,6 +326,21 @@
   margin-top: 1.35rem;
 }
 
+.arena-registration-deadline {
+  margin: 0.75rem auto 0;
+  color: var(--arena-paper);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.arena-registration-deadline time {
+  color: var(--arena-accent);
+  font-weight: 600;
+}
+
+.arena-registration-deadline time span { white-space: nowrap; }
+
 .arena-action,
 .arena-text-action {
   min-height: 46px;
