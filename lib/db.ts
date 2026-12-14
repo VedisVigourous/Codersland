@@ -78,6 +78,7 @@ const redis = isCloudDb
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const REGISTRATIONS_FILE = path.join(DATA_DIR, "registrations.json");
+const ATTENDANCE_FILE = path.join(DATA_DIR, "attendance.json");
 const AUDIT_LOG_FILE = path.join(DATA_DIR, "audit_log.jsonl");
 const QUIZ_SYNC_FILE = path.join(DATA_DIR, "quiz_event_teams.json");
 
@@ -277,6 +278,68 @@ function generatePasscode(): string {
     random += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return `CODER-${random}`;
+}
+
+export type AttendanceMap = Record<string, boolean[]>;
+
+function readAttendanceFromDisk(): AttendanceMap {
+  try {
+    if (!fs.existsSync(ATTENDANCE_FILE)) return {};
+    const data = fs.readFileSync(ATTENDANCE_FILE, "utf8");
+    if (!data.trim()) return {};
+    return JSON.parse(data);
+  } catch (err) {
+    console.error("Local attendance read fallback:", err);
+    return {};
+  }
+}
+
+export async function getAttendance(): Promise<AttendanceMap> {
+  return dbMutex.dispatch(async () => {
+    if (redis) {
+      try {
+        const data = await redis.get<AttendanceMap | string>("coderlands:attendance");
+        if (!data) return {};
+        if (typeof data === "string") return JSON.parse(data);
+        if (typeof data === "object") return data;
+        return {};
+      } catch (err) {
+        console.error("Upstash Redis attendance read error, trying local fallback:", err);
+        return readAttendanceFromDisk();
+      }
+    }
+    return readAttendanceFromDisk();
+  });
+}
+
+export async function saveAttendance(attendance: AttendanceMap): Promise<void> {
+  return dbMutex.dispatch(async () => {
+    if (redis) {
+      try {
+        await redis.set("coderlands:attendance", attendance);
+      } catch (err) {
+        console.error("Upstash Redis attendance write error:", err);
+        throw new Error("Cloud attendance save failed: " + (err instanceof Error ? err.message : String(err)));
+      }
+    } else {
+      try {
+        const tempPath = path.join(DATA_DIR, `temp_att_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.json`);
+        fs.writeFileSync(tempPath, JSON.stringify(attendance, null, 2), "utf8");
+        fs.renameSync(tempPath, ATTENDANCE_FILE);
+      } catch (err) {
+        console.error("Local attendance write error:", err);
+      }
+    }
+
+    const totalPresent = Object.values(attendance).reduce(
+      (sum, row) => sum + row.filter(Boolean).length,
+      0
+    );
+    await appendAuditLog("ATTENDANCE_SAVED", {
+      teamsCount: Object.keys(attendance).length,
+      totalPresent,
+    });
+  });
 }
 
 // Public API Functions wrapped in Mutex

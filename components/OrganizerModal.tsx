@@ -1,10 +1,27 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Shield, Users, Download, Zap, X, Check, RefreshCw, Key, Lock, Unlock, LogOut } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  Shield,
+  Users,
+  Download,
+  Zap,
+  X,
+  Check,
+  RefreshCw,
+  Key,
+  Lock,
+  Unlock,
+  LogOut,
+  ClipboardCheck,
+  UploadCloud,
+  Search,
+  FileSpreadsheet,
+} from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
 import { sounds } from "@/lib/sounds";
 import { formatIndianPhone } from "@/lib/phone";
+import { exportAttendanceWorkbook } from "@/lib/exportAttendance";
 
 interface TeamSummary {
   id: string;
@@ -39,27 +56,60 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
   const [passkeyInput, setPasskeyInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
 
-  // Registry Data State
+  // Registry & Attendance Data State
+  const [activeTab, setActiveTab] = useState<"registry" | "attendance">("registry");
   const [teams, setTeams] = useState<TeamSummary[]>([]);
+  const [attendance, setAttendance] = useState<Record<string, boolean[]>>({});
+  const [savedAttendance, setSavedAttendance] = useState<Record<string, boolean[]>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isPushingAttendance, setIsPushingAttendance] = useState(false);
+  const [isExportingXlsx, setIsExportingXlsx] = useState(false);
+  const [attendanceNotice, setAttendanceNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [filterQuery, setFilterQuery] = useState("");
+
+  const buildNormalizedAttendance = (
+    teamList: TeamSummary[],
+    rawAttendance: Record<string, boolean[]> = {}
+  ): Record<string, boolean[]> => {
+    const normalized: Record<string, boolean[]> = {};
+    for (const t of teamList) {
+      const count = t.members?.length || 4;
+      const savedRow = Array.isArray(rawAttendance[t.id]) ? rawAttendance[t.id] : [];
+      normalized[t.id] = Array.from({ length: count }, (_, idx) => Boolean(savedRow[idx]));
+    }
+    return normalized;
+  };
 
   const fetchTeams = async () => {
     setIsLoading(true);
     setAuthError(null);
+    setAttendanceNotice(null);
+    const authHeaders = {
+      "X-Organizer-Id": organizerIdInput.trim(),
+      "X-Organizer-Passkey": passkeyInput.trim(),
+    };
     try {
-      const res = await fetch("/api/register", {
-        headers: {
-          "X-Organizer-Id": organizerIdInput.trim(),
-          "X-Organizer-Passkey": passkeyInput.trim(),
-        },
-        cache: "no-store",
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const [regRes, attRes] = await Promise.all([
+        fetch("/api/register", { headers: authHeaders, cache: "no-store" }),
+        fetch("/api/attendance", { headers: authHeaders, cache: "no-store" }),
+      ]);
+
+      const data = await regRes.json();
+      if (!regRes.ok) {
         throw new Error(data.error || "Failed to load registered teams.");
       }
-      setTeams(data.teams);
+
+      const loadedTeams: TeamSummary[] = data.teams || [];
+      setTeams(loadedTeams);
+
+      let rawAtt: Record<string, boolean[]> = {};
+      if (attRes.ok) {
+        const attData = await attRes.json();
+        rawAtt = attData.attendance || {};
+      }
+      const normalized = buildNormalizedAttendance(loadedTeams, rawAtt);
+      setAttendance(normalized);
+      setSavedAttendance(normalized);
       return true;
     } catch (err) {
       setTeams([]);
@@ -84,11 +134,117 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
   const handleLogout = () => {
     sounds.playCardClick();
     setIsAuthenticated(false);
+    setActiveTab("registry");
     setOrganizerIdInput("");
     setPasskeyInput("");
     setAuthError(null);
+    setAttendanceNotice(null);
     setTeams([]);
+    setAttendance({});
+    setSavedAttendance({});
   };
+
+  const toggleMemberAttendance = (teamId: string, memberIdx: number, memberCount: number) => {
+    sounds.playCardClick();
+    setAttendanceNotice(null);
+    setAttendance((prev) => {
+      const current = prev[teamId] || Array.from({ length: memberCount }, () => false);
+      const nextRow = Array.from({ length: memberCount }, (_, i) =>
+        i === memberIdx ? !current[i] : Boolean(current[i])
+      );
+      return { ...prev, [teamId]: nextRow };
+    });
+  };
+
+  const toggleAllTeamAttendance = (teamId: string, memberCount: number) => {
+    sounds.playCardClick();
+    setAttendanceNotice(null);
+    setAttendance((prev) => {
+      const current = prev[teamId] || Array.from({ length: memberCount }, () => false);
+      const allChecked = current.length >= memberCount && current.slice(0, memberCount).every(Boolean);
+      const nextVal = !allChecked;
+      return {
+        ...prev,
+        [teamId]: Array.from({ length: memberCount }, () => nextVal),
+      };
+    });
+  };
+
+  const pushAttendanceToDb = async () => {
+    setIsPushingAttendance(true);
+    setAttendanceNotice(null);
+    sounds.playCardClick();
+    try {
+      const res = await fetch("/api/attendance", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Organizer-Id": organizerIdInput.trim(),
+          "X-Organizer-Passkey": passkeyInput.trim(),
+        },
+        body: JSON.stringify({ attendance }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to push attendance.");
+      }
+      setSavedAttendance(attendance);
+      sounds.playVisaGranted();
+      setAttendanceNotice({
+        type: "success",
+        message: `Attendance synced to database (${data.savedTeams} squads).`,
+      });
+    } catch (err) {
+      sounds.playLaserZap();
+      setAttendanceNotice({
+        type: "error",
+        message: err instanceof Error ? err.message : "Failed to push attendance.",
+      });
+    } finally {
+      setIsPushingAttendance(false);
+    }
+  };
+
+  const handleExportAttendance = async () => {
+    if (!teams.length) return;
+    sounds.playCardClick();
+    setIsExportingXlsx(true);
+    try {
+      await exportAttendanceWorkbook(teams, attendance);
+    } finally {
+      setIsExportingXlsx(false);
+    }
+  };
+
+  const hasUnsavedAttendance = useMemo(() => {
+    for (const t of teams) {
+      const count = t.members?.length || 4;
+      const cur = attendance[t.id] || [];
+      const sav = savedAttendance[t.id] || [];
+      for (let i = 0; i < count; i++) {
+        if (Boolean(cur[i]) !== Boolean(sav[i])) return true;
+      }
+    }
+    return false;
+  }, [teams, attendance, savedAttendance]);
+
+  const attendanceStats = useMemo(() => {
+    let presentStudents = 0;
+    let totalStudents = 0;
+    let fullTeams = 0;
+    for (const t of teams) {
+      const count = t.members?.length || 4;
+      const row = attendance[t.id] || [];
+      let teamPresent = 0;
+      for (let i = 0; i < count; i++) {
+        if (row[i]) teamPresent += 1;
+      }
+      presentStudents += teamPresent;
+      totalStudents += count;
+      if (count > 0 && teamPresent === count) fullTeams += 1;
+    }
+    return { presentStudents, totalStudents, fullTeams };
+  }, [teams, attendance]);
 
   // Format date and time to Indian Standard Format: DD-MM-YYYY hh:mm:ss AM/PM (Asia/Kolkata)
   const formatIndianDateTime = (isoString?: string) => {
@@ -200,12 +356,17 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
     setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
   };
 
-  const filtered = teams.filter(
-    (t) =>
-      t.teamName.toLowerCase().includes(filterQuery.toLowerCase()) ||
-      t.clubName.toLowerCase().includes(filterQuery.toLowerCase()) ||
-      t.id.toLowerCase().includes(filterQuery.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return teams;
+    return teams.filter(
+      (t) =>
+        t.teamName.toLowerCase().includes(q) ||
+        t.clubName.toLowerCase().includes(q) ||
+        t.id.toLowerCase().includes(q) ||
+        Boolean(t.members?.some((m) => m.name.toLowerCase().includes(q)))
+    );
+  }, [teams, filterQuery]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -306,19 +467,78 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
         /* =================================================================== */
         <div className="w-full max-w-[96vw] xl:max-w-[1400px] max-h-[90vh] bg-[#0c0c14] border border-red-900/60 rounded-2xl p-6 flex flex-col shadow-laser overflow-hidden animate-fadeIn">
           {/* Modal Header */}
-          <div className="flex items-center justify-between border-b border-red-900/40 pb-4 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-red-900/40 pb-4 mb-4">
             <div className="flex items-center gap-3">
               <ClubEmblem size={24} />
               <div>
                 <h3 className="font-sheepman text-xl text-zinc-100 uppercase tracking-wide">
-                  CODERLANDS ARENA REGISTRATION REGISTRY
+                  {activeTab === "attendance"
+                    ? "CODERLANDS OFFLINE ATTENDANCE TRACKER"
+                    : "CODERLANDS ARENA REGISTRATION REGISTRY"}
                 </h3>
-                <div className="text-xs text-zinc-400 font-mono">
-                  Total Registered Squads: <span className="text-red-400 font-bold">{teams.length}</span> / 30 Target
+                <div className="text-xs text-zinc-400 font-mono flex flex-wrap items-center gap-3">
+                  <span>
+                    Squads: <span className="text-red-400 font-bold">{teams.length}</span>
+                  </span>
+                  {activeTab === "attendance" && (
+                    <>
+                      <span>·</span>
+                      <span>
+                        Present:{" "}
+                        <span className="text-emerald-400 font-bold">
+                          {attendanceStats.presentStudents} / {attendanceStats.totalStudents}
+                        </span>
+                      </span>
+                      <span>·</span>
+                      <span>
+                        Full Teams:{" "}
+                        <span className="text-amber-300 font-bold">
+                          {attendanceStats.fullTeams} / {teams.length}
+                        </span>
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {/* Registry vs Attendance Switcher */}
+              <div className="inline-flex rounded-lg bg-zinc-900/90 border border-zinc-700 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playCardClick();
+                    setActiveTab("registry");
+                  }}
+                  className={`px-3 py-1.5 rounded-md text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-all ${
+                    activeTab === "registry"
+                      ? "bg-[#ff113a] text-white font-bold shadow-sm"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span>REGISTRY</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playCardClick();
+                    setActiveTab("attendance");
+                  }}
+                  className={`px-3 py-1.5 rounded-md text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-all ${
+                    activeTab === "attendance"
+                      ? "bg-[#ff113a] text-white font-bold shadow-sm"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  <ClipboardCheck className="w-3.5 h-3.5" />
+                  <span>ATTENDANCE</span>
+                  {hasUnsavedAttendance && (
+                    <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse" title="Unsaved attendance changes" />
+                  )}
+                </button>
+              </div>
+
               <button
                 onClick={handleLogout}
                 className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-zinc-300 font-mono hover:text-red-400 hover:border-red-600 flex items-center gap-1.5 cursor-pointer transition-all"
@@ -338,15 +558,32 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
 
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <input
-              type="text"
-              placeholder="Search team, club, or ID..."
-              value={filterQuery}
-              onChange={(e) => setFilterQuery(e.target.value)}
-              className="px-3.5 py-2 rounded-lg bg-black/60 border border-zinc-800 text-xs text-zinc-200 outline-none focus:border-red-500 w-64"
-            />
+            <div className="relative w-full sm:w-80">
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder={
+                  activeTab === "attendance"
+                    ? "Search team name, member name, club, or ID..."
+                    : "Search team, member, club, or ID..."
+                }
+                value={filterQuery}
+                onChange={(e) => setFilterQuery(e.target.value)}
+                className="w-full pl-8 pr-8 py-2 rounded-lg bg-black/60 border border-zinc-800 text-xs text-zinc-200 outline-none focus:border-red-500 font-mono"
+              />
+              {filterQuery && (
+                <button
+                  type="button"
+                  onClick={() => setFilterQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={fetchTeams}
                 disabled={isLoading}
@@ -356,25 +593,174 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                 <span>REFRESH</span>
               </button>
 
-              <button
-                onClick={exportCSV}
-                disabled={!teams.length}
-                className="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-zinc-200 font-mono hover:text-white hover:border-emerald-500 flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shadow-sm"
-              >
-                <Download className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="font-bold">EXPORT CSV (ALL DETAILS)</span>
-              </button>
+              {activeTab === "attendance" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={pushAttendanceToDb}
+                    disabled={isPushingAttendance || !teams.length}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all disabled:opacity-40 ${
+                      hasUnsavedAttendance
+                        ? "bg-[#ff113a] hover:bg-[#e00e33] text-white shadow-[0_0_20px_rgba(255,17,58,0.4)]"
+                        : "bg-zinc-900 border border-red-800/70 text-red-200 hover:border-red-500"
+                    }`}
+                  >
+                    <UploadCloud className={`w-3.5 h-3.5 ${isPushingAttendance ? "animate-bounce" : ""}`} />
+                    <span>
+                      {isPushingAttendance
+                        ? "PUSHING..."
+                        : hasUnsavedAttendance
+                        ? "PUSH ATTENDANCE *"
+                        : "PUSH ATTENDANCE"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportAttendance}
+                    disabled={isExportingXlsx || !teams.length}
+                    className="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-zinc-200 font-mono hover:text-white hover:border-emerald-500 flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shadow-sm"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="font-bold">
+                      {isExportingXlsx ? "EXPORTING..." : "EXPORT ATTENDANCE (.XLSX)"}
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={exportCSV}
+                  disabled={!teams.length}
+                  className="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-zinc-200 font-mono hover:text-white hover:border-emerald-500 flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="font-bold">EXPORT CSV (ALL DETAILS)</span>
+                </button>
+              )}
             </div>
           </div>
 
           {authError && <p role="alert" className="mb-3 text-xs text-red-400">{authError}</p>}
+          {activeTab === "attendance" && attendanceNotice && (
+            <div
+              role="status"
+              className={`mb-3 px-3.5 py-2 rounded-lg border text-xs font-mono flex items-center justify-between ${
+                attendanceNotice.type === "success"
+                  ? "bg-emerald-950/50 border-emerald-700/70 text-emerald-200"
+                  : "bg-red-950/60 border-red-700/70 text-red-200"
+              }`}
+            >
+              <span>{attendanceNotice.message}</span>
+              <button
+                type="button"
+                onClick={() => setAttendanceNotice(null)}
+                className="text-current opacity-70 hover:opacity-100 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
-          {/* Teams Table */}
+          {/* Teams / Attendance Table */}
           <div
             data-lenis-prevent
             className="flex-1 min-h-0 overflow-y-auto overflow-x-auto overscroll-contain rounded-xl border border-zinc-800 bg-black/40 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            <table className="w-full text-left text-xs font-mono">
+            {activeTab === "attendance" ? (
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-zinc-900/90 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800 sticky top-0 z-10">
+                  <tr>
+                    <th className="px-3 py-3">Team Name</th>
+                    <th className="px-2.5 py-3 text-center">All</th>
+                    <th className="px-2.5 py-3">Member 1</th>
+                    <th className="px-2 py-3 text-center">P</th>
+                    <th className="px-2.5 py-3">Member 2</th>
+                    <th className="px-2 py-3 text-center">P</th>
+                    <th className="px-2.5 py-3">Member 3</th>
+                    <th className="px-2 py-3 text-center">P</th>
+                    <th className="px-2.5 py-3">Member 4</th>
+                    <th className="px-2 py-3 text-center">P</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
+                  {filtered.length === 0 ? (
+                    <tr>
+                      <td colSpan={10} className="p-8 text-center text-zinc-500 font-body">
+                        No teams or members found matching &ldquo;{filterQuery}&rdquo;.
+                      </td>
+                    </tr>
+                  ) : (
+                    filtered.map((t) => {
+                      const members = t.members || [];
+                      const count = members.length || 4;
+                      const rowChecks = attendance[t.id] || Array.from({ length: count }, () => false);
+                      const allChecked = count > 0 && rowChecks.slice(0, count).every(Boolean);
+
+                      return (
+                        <tr
+                          key={t.id}
+                          className={`transition-colors ${
+                            allChecked ? "bg-emerald-950/15 hover:bg-emerald-950/25" : "hover:bg-red-950/20"
+                          }`}
+                        >
+                          <td className="px-3 py-2.5 align-middle">
+                            <div className="font-sheepman text-sm text-zinc-100 leading-tight">{t.teamName}</div>
+                            <div className="text-[10px] text-zinc-500 mt-0.5">
+                              {t.id} · {t.clubName}
+                            </div>
+                          </td>
+                          <td className="px-2.5 py-2.5 text-center align-middle border-r border-zinc-800/70">
+                            <input
+                              type="checkbox"
+                              checked={allChecked}
+                              onChange={() => toggleAllTeamAttendance(t.id, count)}
+                              aria-label={`Mark all members present for ${t.teamName}`}
+                              className="w-4 h-4 rounded accent-emerald-500 cursor-pointer"
+                            />
+                          </td>
+                          {[0, 1, 2, 3].map((idx) => {
+                            const member = members[idx];
+                            const isPresent = Boolean(rowChecks[idx]);
+                            return (
+                              <React.Fragment key={idx}>
+                                <td className="px-2.5 py-2.5 align-middle">
+                                  {member ? (
+                                    <div>
+                                      <div
+                                        className={`leading-tight ${
+                                          isPresent ? "text-emerald-300 font-semibold" : "text-zinc-200"
+                                        }`}
+                                      >
+                                        {member.name}
+                                      </div>
+                                      <div className="text-[10px] text-zinc-500 mt-0.5">{member.domain}</div>
+                                    </div>
+                                  ) : (
+                                    <span className="text-zinc-600">—</span>
+                                  )}
+                                </td>
+                                <td className="px-2 py-2.5 text-center align-middle border-r border-zinc-800/40 last:border-r-0">
+                                  {member ? (
+                                    <input
+                                      type="checkbox"
+                                      checked={isPresent}
+                                      onChange={() => toggleMemberAttendance(t.id, idx, count)}
+                                      aria-label={`Mark ${member.name} present`}
+                                      className="w-4 h-4 rounded accent-[#ff113a] cursor-pointer"
+                                    />
+                                  ) : null}
+                                </td>
+                              </React.Fragment>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            ) : (
+              <table className="w-full text-left text-xs font-mono">
               <thead className="bg-zinc-900/80 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800 sticky top-0">
                 <tr>
                   <th className="px-2.5 py-3">Team ID</th>
@@ -444,6 +830,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                 )}
               </tbody>
             </table>
+            )}
           </div>
 
           {/* Footer */}

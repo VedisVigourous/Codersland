@@ -1,6 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getRegistrations } from "@/lib/db";
+import { verifyOrganizerRequest, NO_STORE_HEADERS } from "@/lib/organizerAuth";
 
 export async function POST() {
   return NextResponse.json(
@@ -10,19 +10,8 @@ export async function POST() {
 }
 
 export async function GET(req: NextRequest) {
-  const organizerId = process.env.ORGANIZER_ID?.trim() || "technoAdmin";
-  const passkey = process.env.ORGANIZER_PASSKEY?.trim() || "coderland2k26";
-  const headers = { "Cache-Control": "no-store" };
-
-  const suppliedPasskey = Buffer.from(req.headers.get("x-organizer-passkey") || "");
-  const expectedPasskey = Buffer.from(passkey);
-  if (
-    req.headers.get("x-organizer-id")?.toLowerCase() !== organizerId.toLowerCase() ||
-    suppliedPasskey.length !== expectedPasskey.length ||
-    !timingSafeEqual(suppliedPasskey, expectedPasskey)
-  ) {
-    return NextResponse.json({ error: "Invalid Organizer ID or Passkey." }, { status: 401, headers });
-  }
+  const authError = verifyOrganizerRequest(req);
+  if (authError) return authError;
 
   try {
     const teams = await getRegistrations();
@@ -37,7 +26,7 @@ export async function GET(req: NextRequest) {
         domainMap: t.domainMap,
         members: t.members,
       })),
-    }, { headers });
+    }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     return NextResponse.json({ error: "Failed to read registrations." }, { status: 500 });
   }
