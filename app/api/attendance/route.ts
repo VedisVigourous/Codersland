@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAttendance, saveAttendance, type AttendanceMap } from "@/lib/db";
+import { getAttendance, mergeAttendance, type AttendanceMap } from "@/lib/db";
 import { verifyOrganizerRequest, NO_STORE_HEADERS } from "@/lib/organizerAuth";
 
 export async function GET(req: NextRequest) {
@@ -37,12 +37,13 @@ export async function POST(req: NextRequest) {
       sanitized[teamId.trim()] = checks.slice(0, 4).map((val) => Boolean(val));
     }
 
-    await saveAttendance(sanitized);
+    const merged = await mergeAttendance(sanitized);
 
     return NextResponse.json(
       {
         success: true,
         savedTeams: Object.keys(sanitized).length,
+        attendance: merged,
         updatedAt: new Date().toISOString(),
       },
       { headers: NO_STORE_HEADERS }

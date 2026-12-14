@@ -294,51 +294,84 @@ function readAttendanceFromDisk(): AttendanceMap {
   }
 }
 
+async function readAttendanceUnified(): Promise<AttendanceMap> {
+  if (redis) {
+    try {
+      const [legacyRaw, hashRaw] = await Promise.all([
+        redis.get<AttendanceMap | string>("coderlands:attendance"),
+        redis.hgetall<Record<string, boolean[] | string>>("coderlands:attendance_hash"),
+      ]);
+
+      const merged: AttendanceMap = {};
+      if (legacyRaw) {
+        const parsed = typeof legacyRaw === "string" ? JSON.parse(legacyRaw) : legacyRaw;
+        if (parsed && typeof parsed === "object") {
+          for (const [k, v] of Object.entries(parsed)) {
+            if (Array.isArray(v)) merged[k] = v.map(Boolean);
+          }
+        }
+      }
+      if (hashRaw && typeof hashRaw === "object") {
+        for (const [k, v] of Object.entries(hashRaw)) {
+          const arr = typeof v === "string" ? JSON.parse(v) : v;
+          if (Array.isArray(arr)) merged[k] = arr.map(Boolean);
+        }
+      }
+      return merged;
+    } catch (err) {
+      console.error("Upstash Redis attendance read error, trying local fallback:", err);
+      return readAttendanceFromDisk();
+    }
+  }
+  return readAttendanceFromDisk();
+}
+
 export async function getAttendance(): Promise<AttendanceMap> {
   return dbMutex.dispatch(async () => {
-    if (redis) {
-      try {
-        const data = await redis.get<AttendanceMap | string>("coderlands:attendance");
-        if (!data) return {};
-        if (typeof data === "string") return JSON.parse(data);
-        if (typeof data === "object") return data;
-        return {};
-      } catch (err) {
-        console.error("Upstash Redis attendance read error, trying local fallback:", err);
-        return readAttendanceFromDisk();
-      }
-    }
-    return readAttendanceFromDisk();
+    return readAttendanceUnified();
   });
 }
 
-export async function saveAttendance(attendance: AttendanceMap): Promise<void> {
+export async function mergeAttendance(patch: AttendanceMap): Promise<AttendanceMap> {
   return dbMutex.dispatch(async () => {
+    const patchKeys = Object.keys(patch);
+    let merged: AttendanceMap;
+
     if (redis) {
       try {
-        await redis.set("coderlands:attendance", attendance);
+        if (patchKeys.length > 0) {
+          await redis.hset("coderlands:attendance_hash", patch);
+        }
+        merged = await readAttendanceUnified();
       } catch (err) {
-        console.error("Upstash Redis attendance write error:", err);
+        console.error("Upstash Redis attendance merge error:", err);
         throw new Error("Cloud attendance save failed: " + (err instanceof Error ? err.message : String(err)));
       }
     } else {
+      const existing = readAttendanceFromDisk();
+      merged = { ...existing, ...patch };
       try {
         const tempPath = path.join(DATA_DIR, `temp_att_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.json`);
-        fs.writeFileSync(tempPath, JSON.stringify(attendance, null, 2), "utf8");
+        fs.writeFileSync(tempPath, JSON.stringify(merged, null, 2), "utf8");
         fs.renameSync(tempPath, ATTENDANCE_FILE);
       } catch (err) {
         console.error("Local attendance write error:", err);
       }
     }
 
-    const totalPresent = Object.values(attendance).reduce(
-      (sum, row) => sum + row.filter(Boolean).length,
-      0
-    );
-    await appendAuditLog("ATTENDANCE_SAVED", {
-      teamsCount: Object.keys(attendance).length,
-      totalPresent,
-    });
+    if (patchKeys.length > 0) {
+      const totalPresent = Object.values(merged).reduce(
+        (sum, row) => sum + row.filter(Boolean).length,
+        0
+      );
+      await appendAuditLog("ATTENDANCE_MERGED", {
+        updatedTeams: patchKeys.length,
+        totalTeamsTracked: Object.keys(merged).length,
+        totalPresent,
+      });
+    }
+
+    return merged;
   });
 }
 

@@ -174,6 +174,19 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
     setIsPushingAttendance(true);
     setAttendanceNotice(null);
     sounds.playCardClick();
+
+    // Only send teams modified locally so concurrent gates never overwrite each other
+    const dirtyPatch: Record<string, boolean[]> = {};
+    for (const t of teams) {
+      const count = t.members?.length || 4;
+      const cur = attendance[t.id] || [];
+      const sav = savedAttendance[t.id] || [];
+      const changed = Array.from({ length: count }, (_, i) => Boolean(cur[i]) !== Boolean(sav[i])).some(Boolean);
+      if (changed) {
+        dirtyPatch[t.id] = Array.from({ length: count }, (_, i) => Boolean(cur[i]));
+      }
+    }
+
     try {
       const res = await fetch("/api/attendance", {
         method: "POST",
@@ -182,17 +195,23 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
           "X-Organizer-Id": organizerIdInput.trim(),
           "X-Organizer-Passkey": passkeyInput.trim(),
         },
-        body: JSON.stringify({ attendance }),
+        body: JSON.stringify({ attendance: dirtyPatch }),
       });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || "Failed to push attendance.");
       }
-      setSavedAttendance(attendance);
+
+      const normalized = buildNormalizedAttendance(teams, data.attendance || attendance);
+      setAttendance(normalized);
+      setSavedAttendance(normalized);
       sounds.playVisaGranted();
       setAttendanceNotice({
         type: "success",
-        message: `Attendance synced to database (${data.savedTeams} squads).`,
+        message:
+          data.savedTeams > 0
+            ? `Synced ${data.savedTeams} updated squad(s) & merged latest gate updates.`
+            : "Synced with database (all gate updates up to date).",
       });
     } catch (err) {
       sounds.playLaserZap();
