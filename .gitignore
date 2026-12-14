@@ -32,4 +32,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-personal.json
+final.json
+formatted_data.json
