@@ -17,8 +17,10 @@ import {
   UploadCloud,
   Search,
   FileSpreadsheet,
+  Timer,
 } from "lucide-react";
 import ClubEmblem from "./ClubEmblem";
+import PitchTimer from "./PitchTimer";
 import { sounds } from "@/lib/sounds";
 import { formatIndianPhone } from "@/lib/phone";
 import { exportAttendanceWorkbook } from "@/lib/exportAttendance";
@@ -57,7 +59,7 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
   const [authError, setAuthError] = useState<string | null>(null);
 
   // Registry & Attendance Data State
-  const [activeTab, setActiveTab] = useState<"registry" | "attendance">("registry");
+  const [activeTab, setActiveTab] = useState<"registry" | "attendance" | "timer">("registry");
   const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [attendance, setAttendance] = useState<Record<string, boolean[]>>({});
   const [savedAttendance, setSavedAttendance] = useState<Record<string, boolean[]>>({});
@@ -493,6 +495,8 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                 <h3 className="font-sheepman text-xl text-zinc-100 uppercase tracking-wide">
                   {activeTab === "attendance"
                     ? "CODERLANDS OFFLINE ATTENDANCE TRACKER"
+                    : activeTab === "timer"
+                    ? "CODERLANDS PITCH CLOCKMASTER"
                     : "CODERLANDS ARENA REGISTRATION REGISTRY"}
                 </h3>
                 <div className="text-xs text-zinc-400 font-mono flex flex-wrap items-center gap-3">
@@ -556,6 +560,21 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
                     <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse" title="Unsaved attendance changes" />
                   )}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playCardClick();
+                    setActiveTab("timer");
+                  }}
+                  className={`px-3 py-1.5 rounded-md text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-all ${
+                    activeTab === "timer"
+                      ? "bg-[#ff113a] text-white font-bold shadow-sm"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  <Timer className="w-3.5 h-3.5" />
+                  <span>TIMER</span>
+                </button>
               </div>
 
               <button
@@ -575,8 +594,12 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
             </div>
           </div>
 
-          {/* Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          {activeTab === "timer" ? (
+            <PitchTimer />
+          ) : (
+            <>
+              {/* Controls Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="relative w-full sm:w-80">
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -851,6 +874,8 @@ export default function OrganizerModal({ isOpen = false, onClose }: OrganizerMod
             </table>
             )}
           </div>
+            </>
+          )}
 
           {/* Footer */}
           <div className="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-500 font-mono">

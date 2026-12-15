@@ -145,6 +145,26 @@ class BorderlandAudio {
       chimeOsc.stop(now + 0.9 + i * 0.08);
     });
   }
+
+  // Short harmonic bell chime for Pitch Timer stop / completion (always audible)
+  playTimerChime() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    [880, 1108.73, 1318.51].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      gain.gain.setValueAtTime(0.22, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75 + i * 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + 0.8 + i * 0.09);
+    });
+  }
 }
 
 export const sounds = new BorderlandAudio();
