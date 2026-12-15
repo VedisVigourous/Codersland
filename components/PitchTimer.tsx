@@ -152,6 +152,7 @@ export default function PitchTimer() {
 
   const handleSelectPreset = (preset: Preset) => {
     sounds.unlock();
+    sounds.stopTimerChime();
     sounds.playCardClick();
     setIsRunning(false);
     setActivePreset(preset);
@@ -165,6 +166,7 @@ export default function PitchTimer() {
       setIsRunning(false);
       sounds.playTimerChime();
     } else {
+      sounds.stopTimerChime();
       sounds.playCardClick();
       if (secondsLeft === 0) {
         setSecondsLeft(durationSeconds);
@@ -182,6 +184,7 @@ export default function PitchTimer() {
 
   const handleReset = () => {
     sounds.unlock();
+    sounds.stopTimerChime();
     sounds.playCardClick();
     setIsRunning(false);
     setSecondsLeft(durationSeconds);

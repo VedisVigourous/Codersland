@@ -3,6 +3,8 @@ class BorderlandAudio {
   private ctx: AudioContext | null = null;
   private output: GainNode | null = null;
   private enabled = false;
+  private timerOscillators: OscillatorNode[] = [];
+  private timerMasterGain: GainNode | null = null;
 
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
@@ -146,23 +148,103 @@ class BorderlandAudio {
     });
   }
 
-  // Short harmonic bell chime for Pitch Timer stop / completion (always audible)
+  stopTimerChime() {
+    this.timerOscillators.forEach((osc) => {
+      try {
+        osc.stop();
+        osc.disconnect();
+      } catch {
+        // Ignore already stopped oscillators
+      }
+    });
+    this.timerOscillators = [];
+    if (this.timerMasterGain) {
+      try {
+        this.timerMasterGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      this.timerMasterGain = null;
+    }
+  }
+
+  // Distinct ~5-second dramatic "Time's Up" theme at 100% volume (separate from site music)
   playTimerChime() {
     const ctx = this.getContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
+    this.stopTimerChime();
 
-    [880, 1108.73, 1318.51].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
+    const now = ctx.currentTime;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-10, now);
+    compressor.ratio.setValueAtTime(6, now);
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(1.0, now);
+    master.connect(compressor);
+    compressor.connect(ctx.destination);
+    this.timerMasterGain = master;
+
+    const track = (osc: OscillatorNode) => {
+      this.timerOscillators.push(osc);
+      return osc;
+    };
+
+    // 1. Three sharp Borderland attention pulses (0.0s, 0.55s, 1.1s)
+    [0, 0.55, 1.1].forEach((offset) => {
+      const osc = track(ctx.createOscillator());
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + i * 0.09);
-      gain.gain.setValueAtTime(0.22, now + i * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75 + i * 0.09);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1046.5, now + offset); // C6
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + offset + 0.18); // G5
+      gain.gain.setValueAtTime(0.85, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.45);
       osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.09);
-      osc.stop(now + 0.8 + i * 0.09);
+      gain.connect(master);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.48);
+    });
+
+    // 2. Deep resonant arena gong + dramatic final chord (1.6s -> 5.0s)
+    const sub = track(ctx.createOscillator());
+    const subGain = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(146.83, now + 1.6); // D3
+    sub.frequency.exponentialRampToValueAtTime(55, now + 4.95);
+    subGain.gain.setValueAtTime(0.95, now + 1.6);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 5.0);
+    sub.connect(subGain);
+    subGain.connect(master);
+    sub.start(now + 1.6);
+    sub.stop(now + 5.05);
+
+    // 3. Tension minor-9th / bell fanfare swell (1.65s -> 5.0s)
+    [
+      { freq: 440, start: 1.65, end: 4.95, type: "sawtooth" as OscillatorType, peak: 0.28 },
+      { freq: 523.25, start: 1.85, end: 4.95, type: "triangle" as OscillatorType, peak: 0.45 },
+      { freq: 659.25, start: 2.05, end: 4.95, type: "triangle" as OscillatorType, peak: 0.45 },
+      { freq: 880, start: 2.25, end: 5.0, type: "sine" as OscillatorType, peak: 0.55 },
+    ].forEach(({ freq, start, end, type, peak }) => {
+      const osc = track(ctx.createOscillator());
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + start);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2600, now + start);
+      filter.frequency.exponentialRampToValueAtTime(700, now + end);
+
+      gain.gain.setValueAtTime(0.001, now + start);
+      gain.gain.linearRampToValueAtTime(peak, now + start + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + end);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+      osc.start(now + start);
+      osc.stop(now + end + 0.05);
     });
   }
 }
